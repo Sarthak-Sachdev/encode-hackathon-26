@@ -14,6 +14,9 @@ Evaluation: **30 Dec 2026, 10:00 PM**, 5 min pitch + 3 min Q&A. Mandatory submis
 
 Still to do before the deadline: Phase 6 polish. The project description (`README.md`, `docs/PROJECT_DESCRIPTION.md`) and Phase 5 are done. The user records the demo video and submits.
 
+## Design tools (added 2026-12-29)
+See `docs/DESIGN_TOOLS.md` (what persists, what a new session must reinstall) and CLAUDE.md (Impeccable is the default). Added at the user's request for the website.
+
 ## About the user
 - **Solo team**, building for the Encode hackathon (Open Innovation track). Usually **away from their computer**, following in the Claude app, so send deliverables as files (`SendUserFile`, status `proactive`).
 - They will **record the final demo video themselves on their own computer**: keep `docs/DEMO_RECORDING.md` accurate, and make sure `make setup && make demo` works from a fresh clone.
