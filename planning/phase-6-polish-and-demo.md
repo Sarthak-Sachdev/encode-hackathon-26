@@ -12,7 +12,7 @@
 - [ ] Pre-cache LLM responses for the demo invoices (keyed by file hash) so the demo works offline or if the API is slow
 - [ ] Full run with `LLM_DISABLED=1` still passes the whole demo script
 - [ ] Test on the **actual demo laptop**, screen resolution and browser. Turn off notifications.
-- [ ] Record a **backup video** of the full demo
+- [ ] The final demo video (6.5b) doubles as the backup video
 
 ### 6.2 UX polish
 - [ ] Empty states with an "Upload a statement to get started" prompt
@@ -51,6 +51,15 @@
 | 1:45 | Upload **fraud invoice A** + paste its email | Red. Read the 3 flags: changed bank details, look-alike domain, urgency. Show "Previously vs this invoice". |
 | 2:15 | Click **Verify with supplier** | "It emails the *real* Acme address from our history, never the fraudster's, and tells you to call before paying." |
 | 2:30 | Back to the dashboard | "Every pound leaving your business, checked." Impact + close (30 s) |
+
+### 6.5b Final demo video (recorded on your own computer)
+Follow [docs/DEMO_RECORDING.md](../docs/DEMO_RECORDING.md): setup, pre-flight checklist, screen setup, recording tools, shot list, export.
+- [ ] Fresh clone on the recording laptop → `make setup` → `make demo` works first time
+- [ ] `make check-llm` passes, **or** decide to record with `make demo-offline`
+- [ ] Record the take following the shot list above (≤3 min)
+- [ ] Trim, add captions/title card, export MP4 1080p
+- [ ] Upload unlisted (YouTube or Drive); link it in the README and the submission
+- [ ] Keep the raw file as the backup video for the live pitch
 
 ### 6.6 Submission
 - [ ] README: problem, features, screenshots/GIF, architecture diagram, how to run, team

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "BR-2026-014",
+    "vendor_canonical_name": "PixelVault Stock",
+    "domain": "pixelvault.io",
+    "breach_date": "2026-09-14",
+    "data_types": [
+      "email addresses",
+      "billing addresses",
+      "card last 4"
+    ],
+    "summary": "Customer billing database exposed via a misconfigured storage bucket.",
+    "source_note": "FICTIONAL sample entry for the PayeeGuard demo."
+  },
+  {
+    "id": "BR-2026-021",
+    "vendor_canonical_name": "CloudNest Backup",
+    "domain": "cloudnest.app",
+    "breach_date": "2026-11-02",
+    "data_types": [
+      "email addresses",
+      "password hashes",
+      "stored files metadata"
+    ],
+    "summary": "Credential-stuffing attack led to account takeover and data export.",
+    "source_note": "FICTIONAL sample entry for the PayeeGuard demo."
+  },
+  {
+    "id": "BR-2025-087",
+    "vendor_canonical_name": "QuickInvoice Hub",
+    "domain": "quickinvoicehub.com",
+    "breach_date": "2025-06-30",
+    "data_types": [
+      "email addresses",
+      "invoices"
+    ],
+    "summary": "Not a Northwind vendor: included so matching has something to ignore.",
+    "source_note": "FICTIONAL sample entry for the PayeeGuard demo."
+  }
+]

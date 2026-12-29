@@ -1,0 +1,57 @@
+[
+  {
+    "name": "Acme Print Ltd",
+    "domain": "acme.co.uk",
+    "email": "accounts@acme.co.uk",
+    "phone": "0161 496 0321",
+    "sort_code": "20-45-77",
+    "account": "43917265",
+    "typical_amount": 1231.2,
+    "payments_in_statement": 6,
+    "invoice_number_pattern": "ACME-2026-NNN"
+  },
+  {
+    "name": "Harbour Office Supplies",
+    "domain": "harbouroffice.co.uk",
+    "email": "invoices@harbouroffice.co.uk",
+    "phone": "0161 496 0877",
+    "sort_code": "40-11-62",
+    "account": "55102938",
+    "typical_amount": 184.85,
+    "payments_in_statement": 6,
+    "invoice_number_pattern": "HOS-NNN"
+  },
+  {
+    "name": "Kestrel IT Support",
+    "domain": "kestrel-it.co.uk",
+    "email": "billing@kestrel-it.co.uk",
+    "phone": "0161 496 0455",
+    "sort_code": "09-01-28",
+    "account": "71625384",
+    "typical_amount": 450.0,
+    "payments_in_statement": 6,
+    "invoice_number_pattern": "KIT-2026-NNN"
+  },
+  {
+    "name": "Blue Fern Studios",
+    "domain": "bluefern.studio",
+    "email": "hello@bluefern.studio",
+    "phone": "0161 496 0199",
+    "sort_code": "30-92-14",
+    "account": "18273645",
+    "typical_amount": 2460.0,
+    "payments_in_statement": 4,
+    "invoice_number_pattern": "BF-NNN"
+  },
+  {
+    "name": "Lumen Photography",
+    "domain": "lumenphoto.co.uk",
+    "email": "studio@lumenphoto.co.uk",
+    "phone": "0161 496 0612",
+    "sort_code": "23-14-70",
+    "account": "66019283",
+    "typical_amount": 945.0,
+    "payments_in_statement": 4,
+    "invoice_number_pattern": "LP-NNN"
+  }
+]
