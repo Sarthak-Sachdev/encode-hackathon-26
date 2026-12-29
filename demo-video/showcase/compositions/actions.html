@@ -1,0 +1,29 @@
+<template>
+  <style>#root { position: absolute; inset: 0; }</style>
+  <div id="root" data-composition-id="actions" data-width="1920" data-height="1080">
+    <div class="pg-chap" id="ac-chap">DRAFTED ACTIONS</div>
+    <div class="pg-head" id="ac-head"><span class="pg-num">03</span><span class="pg-txt">It drafts the next step</span></div>
+    <div class="pg-box" id="ac-to" style="left: 200px; top: 262px; width: 1095px; height: 333px">
+      <img class="crop" src="assets/crops/verify-to.png" alt="" />
+      <div class="pg-hl" id="ac-hl" style="left: 12px; top: 46px; width: 1070px; height: 74px"></div>
+    </div>
+    <div class="pg-box" id="ac-body" style="left: 209px; top: 615px; width: 1079px; height: 322px">
+      <img class="crop" src="assets/crops/verify-body.png" alt="" />
+    </div>
+    <div class="pg-note" id="ac-n1" style="left: 1370px; top: 290px; width: 440px">To the address <b>in your records,</b> never the one on the invoice.</div>
+    <div class="pg-note" id="ac-n2" style="left: 1370px; top: 560px; width: 440px">Every reason, written out from the evidence.</div>
+    <div class="pg-note" id="ac-n3" style="left: 1370px; top: 790px; width: 440px"><b>You send it.</b> PayeeGuard never sends anything.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#ac-chap", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+    tl.fromTo("#ac-head", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.15);
+    tl.fromTo("#ac-to", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.3);
+    tl.fromTo("#ac-hl", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.3, ease: "power3.out" }, 0.9);
+    tl.fromTo("#ac-n1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out" }, 1.0);
+    tl.fromTo("#ac-body", { clipPath: "inset(0px 0px 322px 0px)" }, { clipPath: "inset(0px 0px 0px 0px)", duration: 0.9, ease: "power2.inOut" }, 1.6);
+    tl.fromTo("#ac-n2", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out" }, 1.9);
+    tl.fromTo("#ac-n3", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out" }, 2.9);
+    window.__timelines["actions"] = tl;
+  </script>
+</template>

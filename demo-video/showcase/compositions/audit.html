@@ -1,0 +1,61 @@
+<template>
+  <style>#root { position: absolute; inset: 0; }</style>
+  <div id="root" data-composition-id="audit" data-width="1920" data-height="1080">
+    <div class="pg-chap" id="au-chap">SPEND AUDIT</div>
+
+    <div class="pg-step" id="au-a">
+      <div class="pg-head"><span class="pg-num">04</span><span class="pg-txt">Who has your card?</span></div>
+      <div class="pg-box" id="au-cards" style="left: 180px; top: 320px; width: 1633px; height: 167px">
+        <img class="crop" src="assets/crops/audit-cards.png" alt="" />
+      </div>
+      <div class="pg-cap" id="au-acap" style="left: 200px; top: 580px">Could save <span class="acc">£981 a year</span></div>
+    </div>
+
+    <div class="pg-step" id="au-b">
+      <div class="pg-head"><span class="pg-num">04</span><span class="pg-txt">What needs attention</span></div>
+      <div class="pg-box" id="au-att" style="left: 200px; top: 270px; width: 1081px; height: 658px">
+        <img class="crop" src="assets/crops/audit-attention.png" alt="" />
+      </div>
+      <div class="pg-note" id="au-b1" style="left: 1360px; top: 300px; width: 450px"><b>Breached vendors</b> that still hold your card</div>
+      <div class="pg-note" id="au-b2" style="left: 1360px; top: 540px; width: 450px"><b>Price rises</b> that have stuck</div>
+      <div class="pg-note" id="au-b3" style="left: 1360px; top: 760px; width: 450px"><b>Tools nobody uses,</b> for you to confirm</div>
+    </div>
+
+    <div class="pg-step" id="au-c">
+      <div class="pg-head"><span class="pg-num">04</span><span class="pg-txt">One click drafts the email</span></div>
+      <div class="pg-box" id="au-rows" style="left: 180px; top: 300px; width: 1624px; height: 412px">
+        <img class="crop" src="assets/crops/audit-rows.png" alt="" />
+      </div>
+      <div class="pg-cap" id="au-ccap" style="left: 200px; top: 780px">Cancel it, or ask for a <span class="acc">UK GDPR</span> deletion</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const bin = { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" };
+    const bout = { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" };
+    tl.fromTo("#au-chap", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+
+    // a 0 - 2.9: the four headline cards, one at a time
+    tl.fromTo("#au-a .pg-head", { opacity: 0, filter: "blur(8px)" }, bin, 0.15);
+    tl.fromTo("#au-cards", { clipPath: "inset(0px 100% 0px 0px)" }, { clipPath: "inset(0px 75% 0px 0px)", duration: 0.25, ease: "power2.out" }, 0.3);
+    tl.to("#au-cards", { clipPath: "inset(0px 50% 0px 0px)", duration: 0.25, ease: "power2.out" }, 0.55);
+    tl.to("#au-cards", { clipPath: "inset(0px 25% 0px 0px)", duration: 0.25, ease: "power2.out" }, 0.8);
+    tl.to("#au-cards", { clipPath: "inset(0px 0% 0px 0px)", duration: 0.25, ease: "power2.out" }, 1.05);
+    tl.fromTo("#au-acap", { opacity: 0, filter: "blur(8px)" }, bin, 1.35);
+    tl.to("#au-a", bout, 2.85);
+
+    // b 3.05 - 5.7
+    tl.fromTo("#au-b", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 3.05);
+    tl.fromTo("#au-b .pg-head", { opacity: 0, filter: "blur(8px)" }, bin, 3.07);
+    tl.fromTo("#au-att", { clipPath: "inset(0px 0px 658px 0px)" }, { clipPath: "inset(0px 0px 0px 0px)", duration: 1.0, ease: "power2.inOut" }, 3.15);
+    tl.fromTo(["#au-b1", "#au-b2", "#au-b3"], { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out", stagger: 0.3 }, 3.4);
+    tl.to("#au-b", bout, 5.65);
+
+    // c 5.85 - 8.5
+    tl.fromTo("#au-c", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 5.85);
+    tl.fromTo("#au-c .pg-head", { opacity: 0, filter: "blur(8px)" }, bin, 5.87);
+    tl.fromTo("#au-rows", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 5.95);
+    tl.fromTo("#au-ccap", { opacity: 0, filter: "blur(8px)" }, bin, 6.5);
+    window.__timelines["audit"] = tl;
+  </script>
+</template>

@@ -1,0 +1,54 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .pr-col { position: absolute; top: 270px; width: 720px; }
+    .pr-n { font-family: "IBM Plex Mono", monospace; font-size: 40px; color: #e5483d; }
+    .pr-t { margin-top: 10px; font-size: 54px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+    .pr-l { margin-top: 14px; font-size: 36px; color: #b9b4a8; white-space: nowrap; }
+    .pr-l:first-of-type { margin-top: 26px; }
+    #pr-stat { position: absolute; left: 200px; top: 700px; }
+    #pr-big { font-family: "IBM Plex Mono", monospace; font-size: 112px; font-weight: 500; color: #e5483d; line-height: 1; }
+    #pr-src { margin-top: 18px; font-size: 30px; color: #b9b4a8; white-space: nowrap; }
+    #pr-rule { position: absolute; left: 960px; top: 270px; width: 1px; height: 560px; background: rgba(244, 241, 234, 0.25); transform-origin: center top; }
+    #pr-end { position: absolute; left: 1040px; top: 760px; font-size: 54px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+    #pr-end .acc { color: #e5483d; }
+  </style>
+  <div id="root" data-composition-id="problem" data-width="1920" data-height="1080">
+    <div class="pg-head" id="pr-head"><span class="pg-txt">Money leaves a small business two ways</span></div>
+    <div class="pg-chap" id="pr-chap">THE PROBLEM</div>
+    <div class="pr-col" id="pr-a" style="left: 200px">
+      <div class="pr-n">01</div>
+      <div class="pr-t">Invoices paid by transfer</div>
+      <div class="pr-l">a look-alike email address</div>
+      <div class="pr-l">“new” bank details</div>
+      <div class="pr-l">pressure to pay today</div>
+    </div>
+    <div id="pr-rule"></div>
+    <div class="pr-col" id="pr-b" style="left: 1040px">
+      <div class="pr-n">02</div>
+      <div class="pr-t">Cards kept on file</div>
+      <div class="pr-l">prices quietly creep up</div>
+      <div class="pr-l">£1 trials turn into full price</div>
+      <div class="pr-l">breached vendors keep the card</div>
+    </div>
+    <div id="pr-stat">
+      <div id="pr-big">$<span id="pr-num">2.77</span>bn</div>
+      <div id="pr-src">business email compromise losses, FBI IC3 2024</div>
+    </div>
+    <div id="pr-end">Both leak. <span class="acc">Nobody checks.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#pr-head", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.15);
+    tl.fromTo("#pr-chap", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+    tl.fromTo("#pr-a > *", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out", stagger: 0.12 }, 0.5);
+    const n = { v: 0 };
+    const out = document.getElementById("pr-num");
+    tl.fromTo("#pr-stat", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.3);
+    tl.fromTo(n, { v: 0 }, { v: 2.77, duration: 1.0, ease: "power2.out", onUpdate: () => { out.textContent = n.v.toFixed(2); } }, 1.3);
+    tl.fromTo("#pr-rule", { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: "power3.out" }, 2.0);
+    tl.fromTo("#pr-b > *", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out", stagger: 0.12 }, 2.3);
+    tl.fromTo("#pr-end", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "power4.out" }, 3.9);
+    window.__timelines["problem"] = tl;
+  </script>
+</template>

@@ -1,0 +1,73 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .lg-big { position: absolute; left: 1420px; font-size: 44px; font-weight: 700; white-space: nowrap; }
+    .lg-big span { font-family: "IBM Plex Mono", monospace; color: #e5483d; font-weight: 500; }
+  </style>
+  <div id="root" data-composition-id="ledger" data-width="1920" data-height="1080">
+    <div class="pg-chap" id="lg-chap">THE PAYEE LEDGER</div>
+
+    <!-- a: upload the statement (real Upload screen, demo statement loaded) -->
+    <div class="pg-step" id="lg-a">
+      <div class="pg-head"><span class="pg-num">01</span><span class="pg-txt">Upload a bank statement</span></div>
+      <div class="pg-box" id="lg-up" style="left: 200px; top: 255px; width: 1177px; height: 626px">
+        <img class="crop" src="assets/crops/upload.png" alt="" />
+        <div class="pg-hl" id="lg-up-hl" style="left: -8px; top: 462px; width: 1110px; height: 66px"></div>
+      </div>
+      <div class="lg-big" id="lg-b1" style="top: 560px"><span>265</span> transactions</div>
+      <div class="lg-big" id="lg-b2" style="top: 630px"><span>44</span> payees</div>
+      <div class="lg-big" id="lg-b3" style="top: 700px"><span>6</span> months</div>
+    </div>
+
+    <!-- b: messy statement lines merged into one payee (real payee drawer) -->
+    <div class="pg-step" id="lg-b">
+      <div class="pg-head"><span class="pg-num">01</span><span class="pg-txt">Messy lines become one payee</span></div>
+      <div class="pg-box" id="lg-nh" style="left: 200px; top: 262px; width: 1260px; height: 192px">
+        <img class="crop" src="assets/crops/notion-head.png" alt="" />
+      </div>
+      <div class="pg-box" id="lg-nm" style="left: 200px; top: 474px; width: 1260px; height: 360px">
+        <img class="crop" src="assets/crops/notion-merged.png" alt="" />
+      </div>
+      <div class="pg-cap" id="lg-ncap" style="left: 200px; top: 878px">3 lines → <span class="acc">one payee</span></div>
+    </div>
+
+    <!-- c: what the ledger remembers about suppliers (real Payees table) -->
+    <div class="pg-step" id="lg-c">
+      <div class="pg-head"><span class="pg-num">01</span><span class="pg-txt">It remembers who you pay, and where</span></div>
+      <div class="pg-box" id="lg-sup" style="left: 160px; top: 290px; width: 1624px; height: 334px">
+        <img class="crop" src="assets/crops/payees-suppliers.png" alt="" />
+        <div class="pg-hl" id="lg-sup-hl" style="left: -6px; top: 131px; width: 1636px; height: 72px"></div>
+      </div>
+      <div class="pg-cap" id="lg-scap" style="left: 200px; top: 690px">Acme Print Ltd: always paid to <span class="acc">20-45-77</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const bin = { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" };
+    const bout = { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" };
+    tl.fromTo("#lg-chap", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+
+    // a 0 - 2.7
+    tl.fromTo("#lg-a .pg-head", { opacity: 0, filter: "blur(8px)" }, bin, 0.15);
+    tl.fromTo("#lg-up", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.25);
+    tl.fromTo("#lg-up-hl", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.3, ease: "power3.out" }, 0.95);
+    tl.fromTo(["#lg-b1", "#lg-b2", "#lg-b3"], { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out", stagger: 0.14 }, 1.1);
+    tl.fromTo("#lg-a", { opacity: 1, filter: "blur(0px)" }, bout, 2.6);
+
+    // b 2.8 - 5.3
+    tl.fromTo("#lg-b", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 2.8);
+    tl.fromTo("#lg-b .pg-head", { opacity: 0, filter: "blur(8px)" }, bin, 2.82);
+    tl.fromTo("#lg-nh", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 2.9);
+    tl.fromTo("#lg-nm", { clipPath: "inset(0px 0px 360px 0px)" }, { clipPath: "inset(0px 0px 0px 0px)", duration: 0.6, ease: "power2.inOut" }, 3.05);
+    tl.fromTo("#lg-ncap", { opacity: 0, filter: "blur(8px)" }, bin, 3.55);
+    tl.to("#lg-b", bout, 5.2);
+
+    // c 5.4 - 8
+    tl.fromTo("#lg-c", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 5.4);
+    tl.fromTo("#lg-c .pg-head", { opacity: 0, filter: "blur(8px)" }, bin, 5.42);
+    tl.fromTo("#lg-sup", { clipPath: "inset(0px 100% 0px 0px)" }, { clipPath: "inset(0px 0% 0px 0px)", duration: 0.55, ease: "power3.out" }, 5.5);
+    tl.fromTo("#lg-sup-hl", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.35, ease: "power3.out" }, 6.05);
+    tl.fromTo("#lg-scap", { opacity: 0, filter: "blur(8px)" }, bin, 6.0);
+    window.__timelines["ledger"] = tl;
+  </script>
+</template>

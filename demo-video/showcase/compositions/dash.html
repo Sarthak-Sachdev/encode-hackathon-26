@@ -1,0 +1,17 @@
+<template>
+  <style>#root { position: absolute; inset: 0; }</style>
+  <div id="root" data-composition-id="dash" data-width="1920" data-height="1080">
+    <div class="pg-chap" id="da-chap">DASHBOARD</div>
+    <div class="pg-head" id="da-head"><span class="pg-txt">Everything that needs you, in one place</span></div>
+    <div class="pg-box" id="da-box" style="left: 180px; top: 290px; width: 1622px; height: 469px">
+      <img class="crop" src="assets/crops/dashboard.png" alt="" />
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#da-chap", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+    tl.fromTo("#da-head", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.15);
+    tl.fromTo("#da-box", { clipPath: "inset(0px 0px 469px 0px)" }, { clipPath: "inset(0px 0px 0px 0px)", duration: 1.0, ease: "power2.inOut" }, 0.35);
+    window.__timelines["dash"] = tl;
+  </script>
+</template>

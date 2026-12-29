@@ -1,0 +1,41 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #st-grid { position: absolute; left: 200px; top: 260px; width: 1520px; height: 560px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+      border-top: 1px solid rgba(244, 241, 234, 0.25); border-left: 1px solid rgba(244, 241, 234, 0.25); }
+    .st-cell { position: relative; padding: 46px 56px 0 56px; border-right: 1px solid rgba(244, 241, 234, 0.25); border-bottom: 1px solid rgba(244, 241, 234, 0.25); }
+    .st-k { font-family: "IBM Plex Mono", monospace; font-size: 30px; color: #b9b4a8; white-space: nowrap; }
+    .st-v { margin-top: 14px; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+    .st-s { margin-top: 12px; font-size: 34px; color: #b9b4a8; white-space: nowrap; }
+    .st-xh { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+    .st-xh::before, .st-xh::after { content: ""; position: absolute; background: #e5483d; }
+    .st-xh::before { left: 14px; top: 0; width: 2px; height: 30px; }
+    .st-xh::after { top: 14px; left: 0; width: 30px; height: 2px; }
+    #st-foot { position: absolute; left: 200px; top: 860px; font-size: 32px; color: #b9b4a8; white-space: nowrap; }
+    #st-foot b { color: #f4f1ea; font-weight: 600; }
+  </style>
+  <div id="root" data-composition-id="stack" data-width="1920" data-height="1080">
+    <div class="pg-chap" id="st-chap">HOW IT'S BUILT</div>
+    <div class="pg-head" id="st-head"><span class="pg-txt">AI reads. Rules decide.</span></div>
+    <div id="st-grid">
+      <div class="st-cell"><div class="st-k">// frontend</div><div class="st-v">Next.js 16</div><div class="st-s">TypeScript · Tailwind CSS v4</div></div>
+      <div class="st-cell"><div class="st-k">// backend</div><div class="st-v">FastAPI</div><div class="st-s">Python · SQLModel · SQLite</div></div>
+      <div class="st-cell"><div class="st-k">// AI</div><div class="st-v">Claude API</div><div class="st-s">extracts fields, drafts emails</div></div>
+      <div class="st-cell"><div class="st-k">// verdicts</div><div class="st-v">8 rule checks</div><div class="st-s">explainable, no AI decides</div></div>
+    </div>
+    <div class="st-xh" style="left: 200px; top: 260px"></div>
+    <div class="st-xh" style="left: 960px; top: 540px"></div>
+    <div class="st-xh" style="left: 1720px; top: 820px"></div>
+    <div id="st-foot"><b>Runs end to end with the AI switched off.</b></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#st-chap", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+    tl.fromTo("#st-head", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.1);
+    tl.fromTo("#st-grid", { clipPath: "inset(0px 100% 0px 0px)" }, { clipPath: "inset(0px 0% 0px 0px)", duration: 0.5, ease: "power3.out" }, 0.15);
+    tl.fromTo(".st-cell > *", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out", stagger: 0.04 }, 0.25);
+    tl.fromTo(".st-xh", { opacity: 0, scale: 0.3, rotation: -90 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.45, ease: "expo.out", stagger: 0.08 }, 0.35);
+    tl.fromTo("#st-foot", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.9);
+    window.__timelines["stack"] = tl;
+  </script>
+</template>
