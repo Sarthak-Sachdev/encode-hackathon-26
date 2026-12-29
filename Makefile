@@ -7,7 +7,7 @@ VPY      := $(VENV)/bin/python
 BACKEND_PORT  ?= 8000
 FRONTEND_PORT ?= 3000
 
-.PHONY: help setup data dev backend frontend test lint demo demo-offline check-llm deck clean
+.PHONY: help setup data dev backend frontend test lint demo demo-offline check-llm deck graph clean
 
 help:
 	@echo "make setup        install backend + frontend dependencies, create .env"
@@ -59,6 +59,9 @@ check-llm:
 	cd backend && .venv/bin/python -c "from fastapi.testclient import TestClient; from app.main import app; print(TestClient(app).get('/api/health/llm').json())"
 
 # Evaluator deck: real screenshots of the app + Excalidraw-style sketches -> deck/PayeeGuard.pptx
+graph: ## Rebuild the code graph in graphify-out/ (local, no AI calls; run after every phase)
+	uvx --from graphifyy==0.9.137 graphify update .
+
 deck:
 	cd deck && npm install --silent
 	cd deck && node capture.mjs

@@ -7,6 +7,7 @@ _Last updated: 2026-12-29, after Phase 3 (Invoice Check) and the deck restructur
 2. **Everything is merged into `main`** (PRs #2–#5: Phases 0–3 and the deck restructure). Start the new phase's branch from the latest `main` (`git fetch origin main` first: a local `origin/main` can be stale). The user opens a PR per stage and merges it themselves, often while work continues: before each push, check the PR's state with `gh api repos/Sarthak-Sachdev/encode-hackathon-26/pulls/<n>`, and if it was merged, rebase onto `main` and open a new PR.
 3. Next task: **Phase 4, Spend Audit** (`planning/phase-4-spend-audit.md`); the plan is below. Phases 0–3 are done.
 4. Read the memory notes too (hackathon rules, deck and solo-team notes).
+5. Find your way round the code with the **graphify graph** (`graphify-out/`, see CLAUDE.md): start from `GRAPH_REPORT.md`, then `graphify def / callers / tests / outline` instead of reading whole files. Refresh it with `make graph` at the end of every phase. The user asked for this, and for a GitHub sync check each phase.
 
 ## Deadline
 Evaluation: **30 Dec 2026, 10:00 PM**, 5 min pitch + 3 min Q&A. Mandatory submissions: GitHub link, demo video, project description, PPT. Rules and slide mapping: `deck/README.md`. The user wants **each stage perfect before moving to the next**: finish, verify, update the deck, then ask before starting the next phase.
@@ -92,6 +93,7 @@ Spec: `planning/phase-4-spend-audit.md`. Ground truth: `expected.json["statement
 - No Anthropic API key in this sandbox: the live AI path (`make check-llm`) has **never been run**, including the merchant-normalisation batch call (tested with a mock only). Everything was verified in fallback mode.
 - `deck/capture.mjs` loads demo data with `POST /api/demo/reset` in the `payee-notion` shot's `prepare`; later shots reuse that data, so keep it first among data-dependent shots.
 - GitHub: only `gh api` (REST) works; PRs via `gh api repos/.../pulls`.
+- graphify is not preinstalled in cloud sessions: `make graph` runs it through `uvx` (pinned `graphifyy==0.9.137`; PyPI is reachable). Use only `graphify update` (code graph, local). `graphify extract` and the `/graphify` skill's semantic mode send files to an AI service and need a key: don't use them without asking the user. `.graphifyignore` keeps generated files (PDFs, images, pptx, `.next`) out.
 - Phase 3 added columns to `Invoice` (`email_subject`, `email_text`, `extraction_source`). `create_all` doesn't alter existing tables, so delete an old `backend/payeeguard.db` (`make demo` does this) or call `/api/demo/reset`.
 - This SQLModel version rejects naive datetimes: use `datetime.now(timezone.utc)` for timestamp defaults.
 

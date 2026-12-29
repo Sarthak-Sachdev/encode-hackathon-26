@@ -1,0 +1,11 @@
+# Generated or binary files: keep the code graph small and useful
+graphify-out/
+frontend/.next/
+deck/assets/
+deck/sketches/_page.html
+*.pptx
+*.pdf
+*.png
+*.eml
+sample-data/statements/
+backend/app/data/

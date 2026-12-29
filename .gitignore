@@ -26,3 +26,8 @@ recordings/
 # Deck build
 deck/capture.db
 deck/sketches/_page.html
+
+# Code graph: commit graph.json and GRAPH_REPORT.md only (make graph rebuilds the rest)
+graphify-out/*
+!graphify-out/graph.json
+!graphify-out/GRAPH_REPORT.md

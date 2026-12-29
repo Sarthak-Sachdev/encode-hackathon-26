@@ -47,7 +47,28 @@ point, the slash commands are a convenience.
 1. **Plan:** read the phase doc → grill it (M) → `/plan-eng-review` (G).
 2. **Build:** failing test first (M) → simplest surgical code (A) → run it and show evidence (P).
 3. **Review:** `/review` (G) + self-review against the phase's acceptance criteria (P).
-4. **Ship:** tick the boxes in the phase doc, update the evaluator deck (below), commit, push.
+4. **Ship:** tick the boxes in the phase doc, update the evaluator deck (below), `make graph`,
+   check the GitHub tree is in sync (branch pushed, no stray or secret files, PR state), commit, push.
+
+## Navigating the code: the graphify graph (use it first)
+
+`graphify-out/` holds a code graph of the repo, built locally from the source with no AI calls
+(`graphify-out/GRAPH_REPORT.md` = overview and hubs; `graph.json` = every symbol, call, import and test).
+Use it **before** grepping or reading whole files, to save tokens:
+
+```bash
+G="uvx --from graphifyy==0.9.137 graphify"
+$G def check_invoice                     # where it is defined (file:line)
+$G callers decide                        # who calls it
+$G tests is_lookalike                    # which tests exercise it
+$G outline backend/app/invoice/service.py
+$G query "how is an invoice verdict decided" --budget 800
+```
+
+Then read only the lines it points to. **Refresh it at the end of every phase:** commit your work
+first, then `make graph` and commit `graphify-out/` as its own commit. Its "Built from commit" line then
+names the commit before it. It's fresh if `git diff --quiet <that-sha> HEAD -- . ':!graphify-out'`
+succeeds; if not, run `make graph` (3 s).
 
 ## Repo layout
 
@@ -71,6 +92,7 @@ make demo          # clean DB, then run the app (for recording)
 make demo-offline  # same with LLM_DISABLED=1
 make check-llm     # one live AI call to check credentials
 make deck          # rebuild deck/PayeeGuard.pptx: screenshots + sketches + slides
+make graph         # rebuild the graphify code graph (local, no AI calls)
 ```
 
 ## Rules for this codebase
