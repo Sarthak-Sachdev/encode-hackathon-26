@@ -1,17 +1,17 @@
 # Graph Report - encode-hackathon-26  (2026-12-29)
 
 ## Corpus Check
-- 87 files · ~39,908 words
+- 88 files · ~41,982 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .example 1, .ico 1)
 
 ## Summary
-- 770 nodes · 1422 edges · 44 communities (34 shown, 10 thin omitted)
+- 783 nodes · 1436 edges · 40 communities (32 shown, 8 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 60 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `78927061`
+- Built from commit: `9ce5719b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,37 +24,33 @@
 - frontend/package.json
 - layout.tsx
 - test_ledger.py
-- normaliser.py
+- extractor.py
 - test_invoices.py
 - build.js
+- Project description: text for the submission form
 - compilerOptions
 - 00 — Product Overview
 - Tasks
 - Tasks
 - main.py
 - Tasks
-- extractor.py
 - Phase 5 — Automated Actions
 - Phase 1 — Sample Data
 - Tasks
 - Recording the final demo video
-- check_ai.py
 - test_audit.py
 - Phase 0 — Setup
 - planning/README.md
 - 01 — Architecture
 - MVP Plan — PayeeGuard (working name)
-- PayeeGuard (working name)
-- unused.py
+- PayeeGuard
 - Evaluator deck
 - frontend/README.md
 - lib.js
 - AGENTS.md
 - sketches.js
-- complete_json
 - CLAUDE.md — PayeeGuard
 - Session handoff: PayeeGuard
-- InvoiceReadError
 
 ## God Nodes (most connected - your core abstractions)
 1. `Payee` - 22 edges
@@ -83,7 +79,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (44 total, 10 thin omitted)
+## Communities (40 total, 8 thin omitted)
 
 ### Community 0 - "csv_parser.py"
 Cohesion: 0.15
@@ -98,11 +94,11 @@ Cohesion: 0.06
 Nodes (30): assets, dbPath, deck, procs, repo, SHOTS, author, dependencies (+22 more)
 
 ### Community 3 - "risk_rules.py"
-Cohesion: 0.10
-Nodes (27): _account(), amount_anomaly(), bank_details_changed(), Context, domain_mismatch(), duplicate_invoice(), Flag, freemail_sender() (+19 more)
+Cohesion: 0.08
+Nodes (39): domain_of(), EmailInfo, parse_email(), _account(), amount_anomaly(), bank_details_changed(), Context, domain_mismatch() (+31 more)
 
 ### Community 4 - "generate.py"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (16): test_fraud_invoice_uses_new_bank_details(), test_invoices_are_text_pdfs_with_expected_fields(), test_statement_parses_and_covers_six_months(), build_invoice_specs(), build_transactions(), draw_invoice(), InvoiceSpec, main() (+8 more)
 
 ### Community 5 - "frontend/package.json"
@@ -117,9 +113,9 @@ Nodes (6): geistMono, geistSans, metadata, RootLayout(), NAV, Sidebar()
 Cohesion: 0.11
 Nodes (17): price_rise(), detect_recurring(), skip_trials(), client(), payees_by_name(), test_demo_reset_loads_the_statement(), test_each_supplier_has_exactly_one_known_bank_account_and_domain(), test_full_account_numbers_are_never_stored_or_returned() (+9 more)
 
-### Community 8 - "normaliser.py"
-Cohesion: 0.12
-Nodes (6): lookup(), clean(), display_name(), fuzzy_groups(), _MerchantBatch, _MerchantLabel
+### Community 8 - "extractor.py"
+Cohesion: 0.05
+Nodes (33): _ai_groups(), overlap_suggestions(), OverlapGroup, OverlapGroups, rule_groups(), main(), BankDetails, _between() (+25 more)
 
 ### Community 9 - "test_invoices.py"
 Cohesion: 0.10
@@ -128,6 +124,10 @@ Nodes (10): check(), client(), test_expected_verdict_and_rules(), test_fraud_is_
 ### Community 10 - "build.js"
 Cohesion: 0.10
 Nodes (19): applyTheme(), DASHES, fs, loadJSZip(), shown(), SLOTS, themeXml(), { applyTheme } (+11 more)
+
+### Community 11 - "Project description: text for the submission form"
+Cohesion: 0.40
+Nodes (4): Long version (~500 words), Project description: text for the submission form, Short version (~150 words), Tagline
 
 ### Community 12 - "compilerOptions"
 Cohesion: 0.11
@@ -146,16 +146,12 @@ Cohesion: 0.15
 Nodes (12): 2.1 Statement ingestion (`ingest/`), 2.2 Merchant normalisation (`ledger/normaliser.py`), 2.3 Payee builder (`ledger/payee_builder.py`), 2.4 Recurring detection (`ledger/recurring.py`), 2.5 API + UI, 2.6 Tests, Acceptance criteria, Deliverables (+4 more)
 
 ### Community 16 - "main.py"
-Cohesion: 0.05
-Nodes (51): breach_message(), audit(), _charges(), _subscription(), summary(), suite_overlap(), trial_date(), get_session() (+43 more)
+Cohesion: 0.06
+Nodes (39): breach_message(), audit(), _charges(), _subscription(), summary(), suite_overlap(), trial_date(), get_session() (+31 more)
 
 ### Community 17 - "Tasks"
 Cohesion: 0.15
 Nodes (13): 3.1 Upload & text extraction, 3.2 Field extraction (`invoice/extractor.py`, LLM), 3.3 Supplier matching, 3.4 Risk rules (`invoice/risk_rules.py`), 3.5 Verdict & learning, 3.6 UI: Invoice Check page, 3.7 Tests, Acceptance criteria (+5 more)
-
-### Community 18 - "extractor.py"
-Cohesion: 0.21
-Nodes (9): BankDetails, _between(), _date(), EmailInfo, extract(), extract_fields(), InvoiceFields, parse_email() (+1 more)
 
 ### Community 19 - "Phase 5 — Automated Actions"
 Cohesion: 0.17
@@ -166,16 +162,12 @@ Cohesion: 0.18
 Nodes (11): 1. Bank statement CSVs (6 months), 2. Supplier profile file, 3. Invoices (PDF), 4. Breach list, 5. Expected-results file, Acceptance criteria, Deliverables, Phase 1 — Sample Data (+3 more)
 
 ### Community 21 - "Tasks"
-Cohesion: 0.18
-Nodes (11): 6.1 Demo reliability, 6.2 UX polish, 6.3 Edge-case sweep, 6.4 Pitch deck (5–7 slides), 6.5 Demo script (3 minutes), 6.5b Final demo video (recorded on your own computer), 6.6 Submission, 6.7 Rehearsal (+3 more)
+Cohesion: 0.22
+Nodes (9): 6.1 Demo reliability, 6.2 UX polish, 6.3 Edge-case sweep, 6.4 Pitch deck (5–7 slides), 6.5 Demo script (3 minutes), 6.5b Final demo video (recorded on your own computer), 6.6 Submission, 6.7 Rehearsal (+1 more)
 
 ### Community 22 - "Recording the final demo video"
 Cohesion: 0.22
 Nodes (9): 1. One-time setup (≈10 minutes), 2. Before every take (pre-flight checklist), 3. Screen and browser setup, 4. Recording tools (all free), 5. Shot list (≈3 minutes, from `planning/phase-6-polish-and-demo.md`), 6. Editing and export, Recording the final demo video, Troubleshooting (+1 more)
-
-### Community 23 - "check_ai.py"
-Cohesion: 0.27
-Nodes (6): overlap_suggestions(), main(), pdf_text(), _ask_llm(), llm_enabled(), health_llm()
 
 ### Community 24 - "test_audit.py"
 Cohesion: 0.05
@@ -185,6 +177,10 @@ Nodes (25): _breaches(), find_breach(), hibp_breaches(), _hibp_entry(), _norm(),
 Cohesion: 0.22
 Nodes (9): Acceptance criteria, Backend, Deliverables, Dev experience, Frontend, Phase 0 — Setup, Repo & conventions, Risks (+1 more)
 
+### Community 26 - "planning/README.md"
+Cohesion: 0.22
+Nodes (4): Acceptance criteria, Phase 6 — Polish & Demo, Phase 7 — Stretch Goals (only if time remains), Post-hackathon roadmap (for the pitch's "what's next" slide)
+
 ### Community 27 - "01 — Architecture"
 Cohesion: 0.25
 Nodes (8): 01 — Architecture, API (MVP), Data model, LLM usage (keep it to three places), Repo layout (target), Risk engine design, Stack (suggested — swap freely), System diagram
@@ -193,13 +189,9 @@ Nodes (8): 01 — Architecture, API (MVP), Data model, LLM usage (keep it to thr
 Cohesion: 0.25
 Nodes (8): Build order if time gets tight, Definition of done (MVP), Documents, MVP Plan — PayeeGuard (working name), Original team split (for reference, if others join), Phase overview, Suggested timeline (assumes ~36 working hours; scale proportionally), Team
 
-### Community 29 - "PayeeGuard (working name)"
-Cohesion: 0.33
-Nodes (6): Demo data, PayeeGuard (working name), Quick start, Repo layout, Status, Tests
-
-### Community 32 - "unused.py"
-Cohesion: 0.25
-Nodes (6): _ai_groups(), OverlapGroup, OverlapGroups, rule_groups(), test_ai_overlap_suggestions_are_filtered_to_real_subscriptions(), fake()
+### Community 29 - "PayeeGuard"
+Cohesion: 0.15
+Nodes (13): 1. Invoice Check: "should I pay this?", 2. Spend Audit: "who has my card?", Honest limits, How it works, Next: drafted actions (not built yet), PayeeGuard, Quick start, Repo layout (+5 more)
 
 ### Community 33 - "Evaluator deck"
 Cohesion: 0.50
@@ -209,35 +201,31 @@ Nodes (3): At the end of each phase, Evaluator deck, What the judges require (En
 Cohesion: 0.50
 Nodes (3): Deploy on Vercel, Getting Started, Learn More
 
-### Community 41 - "complete_json"
-Cohesion: 0.19
-Nodes (5): complete_json(), complete_text(), _get_client(), Rules for this codebase, What exists (all tested)
-
 ### Community 45 - "CLAUDE.md — PayeeGuard"
 Cohesion: 0.17
 Nodes (11): A: Karpathy guidelines, CLAUDE.md — PayeeGuard, Commands, G: gstack (installed in this environment), How we work: the GPAM stack ("four horsemen of AI coding"), M: Matt Pocock's skills, Navigating the code: the graphify graph (use it first), P: pstack principles (+3 more)
 
 ### Community 46 - "Session handoff: PayeeGuard"
-Cohesion: 0.18
-Nodes (10): About the user, Deadline, Environment gotchas (learned the hard way), Key demo numbers (from `expected.json`; keep slides and docs consistent with these), Next (ask the user before starting each), Open items to raise with the user, Phase 4: Spend Audit (done), Session handoff: PayeeGuard (+2 more)
+Cohesion: 0.17
+Nodes (11): About the user, Deadline, Environment gotchas (learned the hard way), Key demo numbers (from `expected.json`; keep slides and docs consistent with these), Next (ask the user before starting each), Open items to raise with the user, Phase 4: Spend Audit (done), Project description (done, 2026-12-29) (+3 more)
 
 ## Knowledge Gaps
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Phase 3 — Invoice Check (headline feature)` connect `Tasks` to `planning/README.md`?**
-  _High betweenness centrality (0.314) - this node is a cross-community bridge._
+- **Why does `Tasks` connect `Tasks` to `api.ts`?**
+  _High betweenness centrality (0.226) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `Payee` (e.g. with `audit()` and `_charges()`) actually correct?**
   _`Payee` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Should `api.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06288448393711552 - nodes in this community are weakly interconnected._
+- **Why does `4.1 Subscription derivation (`audit/subscriptions.py`)` connect `api.ts` to `Tasks`?**
+  _High betweenness centrality (0.213) - this node is a cross-community bridge._
 - **Are the 10 inferred relationships involving `Invoice` (e.g. with `Context` and `assess()`) actually correct?**
   _`Invoice` has 10 INFERRED edges - model-reasoned connections that need verification._
 - **Should `capture.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.05537098560354374 - nodes in this community are weakly interconnected._
 - **Are the 8 inferred relationships involving `Transaction` (e.g. with `_charges()` and `_subscription()`) actually correct?**
   _`Transaction` has 8 INFERRED edges - model-reasoned connections that need verification._
-- **Should `risk_rules.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.10365853658536585 - nodes in this community are weakly interconnected._

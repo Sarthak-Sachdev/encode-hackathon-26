@@ -1,18 +1,18 @@
 # Session handoff: PayeeGuard
 
-_Last updated: 2026-12-29, after Phase 4 (Spend Audit). Next: the project description, then Phase 5 (ask the user first)._
+_Last updated: 2026-12-29, after the project description. Next: Phase 5 drafted emails (ask the user first)._
 
 ## Start here
 1. Read `CLAUDE.md` (workflow rules and the GPAM stack) and `planning/README.md`.
 2. PRs #2–#7 (Phases 0–3, deck, graph) are merged into `main`; Phase 4 is in its own PR. Start the new phase's branch from the latest `main` (`git fetch origin main` first: a local `origin/main` can be stale). The user opens a PR per stage and merges it themselves, often while work continues: before each push, check the PR's state with `gh api repos/Sarthak-Sachdev/encode-hackathon-26/pulls/<n>`, and if it was merged, rebase onto `main` and open a new PR.
-3. Phases 0–4 are done. Next: the project description, then Phase 5 (see Next below). Ask the user before starting each.
+3. Phases 0–4 and the project description are done. Next: Phase 5 (see Next below). Ask the user before starting it.
 4. Read the memory notes too (hackathon rules, deck and solo-team notes).
 5. Find your way round the code with the **graphify graph** (`graphify-out/`, see CLAUDE.md): start from `GRAPH_REPORT.md`, then `graphify def / callers / tests / outline` instead of reading whole files. Refresh it with `make graph` at the end of every phase. The user asked for this, and for a GitHub sync check each phase.
 
 ## Deadline
 Evaluation: **30 Dec 2026, 10:00 PM**, 5 min pitch + 3 min Q&A. Mandatory submissions: GitHub link, demo video, project description, PPT. Rules and slide mapping: `deck/README.md`. The user wants **each stage perfect before moving to the next**: finish, verify, update the deck, then ask before starting the next phase.
 
-Still to do before the deadline, in order: project description (mandatory; README-style, also for the submission form) → Phase 5 drafted emails (if time allows) → polish. The user records the demo video and submits.
+Still to do before the deadline, in order: Phase 5 drafted emails (if time allows) → polish. The project description is done (`README.md`, `docs/PROJECT_DESCRIPTION.md`). The user records the demo video and submits.
 
 ## About the user
 - **Solo team**, building for the Encode hackathon (Open Innovation track). Usually **away from their computer**, following in the Claude app, so send deliverables as files (`SendUserFile`, status `proactive`).
@@ -30,6 +30,7 @@ Still to do before the deadline, in order: project description (mandatory; READM
 | `frontend/` | Next.js 16 + Tailwind (no shadcn: its registry is blocked here). Sidebar shell; Dashboard shows backend/AI status; `/upload` (drag-and-drop + summary toast + "Load demo statement"); `/payees` (filters, table, detail drawer with merged raw descriptions). `/invoices` (drop the PDF and .eml together or paste the email, verdict banner, flags with Previously/This invoice evidence, editable fields + re-run, Mark as verified, history). `/audit` Spend Audit and a real Dashboard (Phase 4). `devIndicators: false` hides the dev badge. |
 | `sample-data/` | `generate.py` (seed 42, byte-identical reruns) → fictional Northwind Studio statement (265 txns, Jul–Dec 2026), 6 invoice PDFs + `.eml`, `suppliers.json`, `expected.json` (ground truth), `backend/app/data/breaches.json` (fictional). |
 | `deck/` | `make deck` = `capture.mjs` (Playwright screenshots on ports 8010/3010, offline mode, throwaway DB) → `sketches/render.mjs` (rough.js + Caveat) → `build.js` (pptxgenjs, 11 slides mapped to the judges' 7 required topics, timed speaker notes for a 5-minute pitch; see `deck/README.md`). `status.json` drives the progress slide. |
+| `README.md`, `docs/PROJECT_DESCRIPTION.md` | Project description for evaluators and the submission form (see below). |
 | `docs/DEMO_RECORDING.md` | Setup, pre-flight checklist, recording tools, shot list, export, Windows steps. |
 | `Makefile` | `setup dev test data demo demo-offline check-llm deck clean`. |
 
@@ -57,18 +58,14 @@ Still to do before the deadline, in order: project description (mandatory; READM
 - **Live AI check:** `make check-llm` (`backend/app/check_ai.py`) runs the ping, invoice extraction, the merchant-name batch and the overlap suggestion for real, prints `live AI` or `FALLBACK` per step, and exits 1 if any step fell back. It can't pass in a cloud session: a Claude API key can't be saved as a network secret for api.anthropic.com. **The user must run it on their own machine** with `ANTHROPIC_API_KEY` in `.env` (or `ant auth login`).
 
 ## Next (ask the user before starting each)
-1. Project description (mandatory submission; README-style, also for the submission form). Plan:
-   - Rewrite `README.md` as the project description evaluators read from the GitHub link:
-     - problem and who it's for;
-     - the two features on one payee ledger, with real screenshots (`deck/assets/app-*.png`);
-     - how it works ("AI extracts, rules decide", PII masking, offline fallback);
-     - demo numbers from `expected.json`, quick start, tech stack, honest limits;
-     - fix the stale Status table, which still says Phase 2 is next.
-   - Also write `docs/PROJECT_DESCRIPTION.md`: short, plain-text paragraphs to paste into the submission form. Ask the user for the form's field names and length limits, or write a ~150-word and a ~500-word version.
-   - Every number must come from the demo data or a cited source (the deck rules). Mark what isn't built yet (Phase 5 drafted emails) as "next", not as done.
-   - Check that the README renders on GitHub (relative image links). Update the deck only if the wording changes.
-2. Phase 5: drafted emails (verification, cancellation, GDPR deletion). Wire up the disabled buttons on `/audit` and Invoice Check.
-3. Polish (Phase 6). Optionally add a dashboard screenshot to the deck.
+1. **Phase 5: drafted emails** (verification, cancellation, GDPR deletion). Wire up the disabled buttons on `/audit` and Invoice Check. When it's done, update the README (features, Status table, "Next" and limits sections) and `docs/PROJECT_DESCRIPTION.md` (the last paragraph of each version says drafted emails are next), keeping the word counts in step.
+2. Polish (Phase 6). Optionally add a dashboard screenshot to the deck and README.
+
+## Project description (done, 2026-12-29)
+- `README.md` is the project description evaluators read from the GitHub link: problem, the two features on one payee ledger with the real screenshots from `deck/assets/`, the demo numbers table (from `expected.json`), how it works, quick start, tech stack, Status (Phases 0–4 done, 5 next) and honest limits. The architecture sketch is captioned as a concept, since its "Drafted emails" box isn't built.
+- `docs/PROJECT_DESCRIPTION.md`: plain-text tagline (152 chars), short (~150 words) and long (~500 words) versions for the submission form, with word and character counts. The user had no form field names to hand and chose the 150 + 500 word versions; if they send the real limits, trim to fit.
+- The BEC figure links to the IC3 PDF (`ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf`; the URL was confirmed by web search, the host is blocked from the sandbox).
+- The deck was not rebuilt: its wording and numbers already matched.
 
 ## Environment gotchas (learned the hard way)
 - Python venv: `backend/.venv` (created with `uv`; the Makefile uses `python3 -m venv`). Run tests with `make test`.
