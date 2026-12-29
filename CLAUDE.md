@@ -5,6 +5,8 @@ compromise) and **unseen card billers** (forgotten subscriptions, breached vendo
 businesses, using one shared **payee ledger**. The full plan is in `planning/` — read
 `planning/README.md` first, then the phase file you are working on.
 
+**New session? Read `HANDOFF.md` first:** current state, the user's preferences, next steps and environment gotchas.
+
 ## How we work: the GPAM stack ("four horsemen of AI coding")
 
 Every piece of work goes through four agent-skill packs, one per stage. If a pack is not
