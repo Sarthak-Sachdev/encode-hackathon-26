@@ -62,6 +62,11 @@
       "Zoom": "Google Workspace (Google Meet)",
       "Dropbox": "Google Workspace (Google Drive)"
     },
+    "after_trial": [
+      "Loom",
+      "Grammarly",
+      "Typeform"
+    ],
     "potential_monthly_savings": 81.73,
     "utilities": [
       "BT Business Broadband",

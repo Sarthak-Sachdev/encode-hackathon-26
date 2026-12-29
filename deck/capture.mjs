@@ -29,6 +29,12 @@ const SHOTS = {
     },
     clip: { x: 230, y: 0, width: 1210, height: 810 },
   },
+  // Headline cards, what needs attention and the top vendors (demo data from the shot above).
+  audit: {
+    path: "/audit",
+    prepare: (page) => page.waitForSelector("text=Needs attention"),
+    clip: { x: 240, y: 20, width: 1190, height: 670 },
+  },
   "invoice-fraud": {
     path: "/invoices",
     prepare: (page) => checkInvoice(page, "fraud_acme_ACME-2026-038"),

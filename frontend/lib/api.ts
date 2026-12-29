@@ -118,3 +118,43 @@ export type InvoiceRow = {
   verified: boolean;
   verdict: Verdict | null;
 };
+
+export const wholePounds = (n: number) =>
+  new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }).format(n);
+
+export type AuditSummary = {
+  monthly_subscription_spend: number;
+  subscription_count: number;
+  breached_count: number;
+  price_rise_count: number;
+  likely_unused_count: number;
+  potential_monthly_savings: number;
+  annualised_savings: number;
+};
+
+export type Subscription = {
+  payee_id: number;
+  name: string;
+  cadence: "weekly" | "monthly" | "annual";
+  last_charge: number;
+  monthly_cost: number;
+  next_charge: string | null;
+  first_seen: string;
+  price_rise: { from: number; to: number; percent: number; month: string; message: string } | null;
+  breach: { id: string; breach_date: string; data_types: string[]; message: string } | null;
+  overlaps_with: string | null;
+  after_trial: boolean;
+  unused_reasons: string[];
+  user_marked: "used" | "unused" | null;
+  likely_unused: boolean;
+};
+
+export type Utility = {
+  payee_id: number;
+  name: string;
+  cadence: string;
+  typical_monthly_cost: number;
+  next_charge: string | null;
+};
+
+export type OverlapSuggestions = { source: "llm" | "fallback"; groups: { tools: string[]; reason: string }[] };

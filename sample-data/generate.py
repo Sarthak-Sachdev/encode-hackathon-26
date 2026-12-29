@@ -71,11 +71,16 @@ class Sub:
     domain: str
     unused: bool = False
     breached: bool = False
+    trial: bool = False  # July's charge was a £1 trial, then full price: a forgotten-trial signal
     overlaps_with: str | None = None
 
 
 def flat(x: float) -> list[float]:
     return [x] * 6
+
+
+def after_trial(x: float) -> list[float]:
+    return [1.00] + [x] * 5
 
 
 SUBS: list[Sub] = [
@@ -97,13 +102,14 @@ SUBS: list[Sub] = [
     Sub("AWS", 2, [41.18, 38.62, 44.90, 47.31, 43.05, 45.77],
         ["AWS EMEA aws.amazon.co", "AMAZON WEB SERVICES EMEA"], "aws.amazon.com"),
     Sub("GitHub", 18, flat(16.00), ["GITHUB, INC.", "GITHUB INC SAN FRANCISCO"], "github.com"),
-    Sub("Loom", 19, flat(12.50), ["LOOM SUBSCRIPTION"], "loom.com", unused=True),
+    Sub("Loom", 19, after_trial(12.50), ["LOOM SUBSCRIPTION"], "loom.com", unused=True, trial=True),
     Sub("Calendly", 20, flat(9.60), ["CALENDLY"], "calendly.com"),
     Sub("Xero", 21, flat(33.00), ["XERO UK LTD", "XERO UK LTD LONDON"], "xero.com"),
     Sub("Mailchimp", 22, flat(26.00), ["INTUIT *MAILCHIMP"], "mailchimp.com"),
-    Sub("Grammarly", 23, flat(11.66), ["GRAMMARLY CO*8K2LP", "GRAMMARLY CO*19ZXQ"], "grammarly.com",
-        unused=True),
-    Sub("Typeform", 24, flat(25.00), ["TYPEFORM SL BARCELONA"], "typeform.com", unused=True),
+    Sub("Grammarly", 23, after_trial(11.66), ["GRAMMARLY CO*8K2LP", "GRAMMARLY CO*19ZXQ"],
+        "grammarly.com", unused=True, trial=True),
+    Sub("Typeform", 24, after_trial(25.00), ["TYPEFORM SL BARCELONA"], "typeform.com", unused=True,
+        trial=True),
     Sub("Shutterstock", 25, flat(29.00), ["SHUTTERSTOCK", "SHUTTERSTOCK.COM"], "shutterstock.com"),
     Sub("Microsoft 365", 26, flat(9.80), ["MSFT*MICROSOFT 365", "MICROSOFT*365 BUSINESS"], "microsoft.com"),
     Sub("Vimeo", 27, flat(20.00), ["VIMEO.COM NEW YORK"], "vimeo.com"),
@@ -503,6 +509,7 @@ def write_expected(invoice_totals: dict[str, float], specs: list[InvoiceSpec]) -
             "breached": [s.name for s in SUBS if s.breached],
             "likely_unused": unused,
             "overlaps": {s.name: s.overlaps_with for s in SUBS if s.overlaps_with},
+            "after_trial": [s.name for s in SUBS if s.trial],
             "potential_monthly_savings": round(sum(latest[n] for n in unused), 2),
             "utilities": [u[0] for u in UTILITIES],
             "suppliers": [s["name"] for s in SUPPLIERS],
