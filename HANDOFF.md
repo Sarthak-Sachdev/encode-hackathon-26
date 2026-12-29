@@ -57,7 +57,16 @@ Still to do before the deadline, in order: project description (mandatory; READM
 - **Live AI check:** `make check-llm` (`backend/app/check_ai.py`) runs the ping, invoice extraction, the merchant-name batch and the overlap suggestion for real, prints `live AI` or `FALLBACK` per step, and exits 1 if any step fell back. It can't pass in a cloud session: a Claude API key can't be saved as a network secret for api.anthropic.com. **The user must run it on their own machine** with `ANTHROPIC_API_KEY` in `.env` (or `ant auth login`).
 
 ## Next (ask the user before starting each)
-1. Project description (mandatory submission; README-style, also for the submission form).
+1. Project description (mandatory submission; README-style, also for the submission form). Plan:
+   - Rewrite `README.md` as the project description evaluators read from the GitHub link:
+     - problem and who it's for;
+     - the two features on one payee ledger, with real screenshots (`deck/assets/app-*.png`);
+     - how it works ("AI extracts, rules decide", PII masking, offline fallback);
+     - demo numbers from `expected.json`, quick start, tech stack, honest limits;
+     - fix the stale Status table, which still says Phase 2 is next.
+   - Also write `docs/PROJECT_DESCRIPTION.md`: short, plain-text paragraphs to paste into the submission form. Ask the user for the form's field names and length limits, or write a ~150-word and a ~500-word version.
+   - Every number must come from the demo data or a cited source (the deck rules). Mark what isn't built yet (Phase 5 drafted emails) as "next", not as done.
+   - Check that the README renders on GitHub (relative image links). Update the deck only if the wording changes.
 2. Phase 5: drafted emails (verification, cancellation, GDPR deletion). Wire up the disabled buttons on `/audit` and Invoice Check.
 3. Polish (Phase 6). Optionally add a dashboard screenshot to the deck.
 
