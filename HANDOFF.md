@@ -4,8 +4,8 @@ _Last updated: 2026-12-29, after Phase 3 (Invoice Check) and its deck update._
 
 ## Start here
 1. Read `CLAUDE.md` (workflow rules and the GPAM stack) and `planning/README.md`.
-2. Work on branch **`claude/vibrant-keller-wxlvp1`**. PR #2 (Phases 0–1) is merged; PR #3 (deck, handoff, Phases 2–3) is open:
-   https://github.com/Sarthak-Sachdev/encode-hackathon-26/pull/3. Before pushing, check the PR's state: if it was merged, rebase the branch on `main` and open a new PR.
+2. Work on branch **`claude/vibrant-keller-wxlvp1`**. PRs #2 (Phases 0–1) and #3 (deck, handoff, Phase 2) are merged; PR #4 (Phase 3) is open:
+   https://github.com/Sarthak-Sachdev/encode-hackathon-26/pull/4. Before pushing, check the PR's state: if it was merged, rebase the branch on `main` and open a new PR.
 3. Next task: **Phase 4, Spend Audit** (`planning/phase-4-spend-audit.md`). Phases 2 and 3 are done.
 
 ## About the user
