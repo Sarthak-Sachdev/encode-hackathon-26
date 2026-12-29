@@ -35,10 +35,11 @@ export default function WelcomePage() {
 
       <main id="main" className="flex-1">
         {/* Hero: the promise on the left, the product's own verdict on the right. */}
-        <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pt-10 pb-20 md:px-10 md:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pt-10 pb-20 md:px-10 md:pt-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <div>
-            <h1 className="font-serif text-[2.6rem] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[3.6rem]">
-              Every pound leaving your business, checked.
+            <h1 className="font-serif text-[2.6rem] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[3.4rem]">
+              Every pound leaving your business,{" "}
+              <span className="whitespace-nowrap">checked.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
               PayeeGuard checks each invoice against everything you have paid before, and shows every vendor billing your card. Built for

@@ -32,10 +32,10 @@ export function Footer() {
         <p>Your files are processed for you only. Account numbers are masked before AI processing.</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <BackendStatus />
-          <Link href="/welcome" className="underline-offset-2 hover:text-ink hover:underline">
+          <Link href="/welcome" className="py-2 underline-offset-2 hover:text-ink hover:underline sm:py-0">
             About PayeeGuard
           </Link>
-          <button onClick={resetDemo} disabled={busy} className="underline-offset-2 hover:text-ink hover:underline">
+          <button onClick={resetDemo} disabled={busy} className="py-2 underline-offset-2 hover:text-ink hover:underline sm:py-0">
             {busy ? "Resetting…" : "Reset demo"}
           </button>
         </div>

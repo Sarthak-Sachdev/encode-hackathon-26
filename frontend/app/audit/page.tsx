@@ -4,11 +4,24 @@ import { useCallback, useEffect, useState } from "react";
 import { CircleSlash, OctagonX, TrendingUp } from "lucide-react";
 import { DraftModal } from "@/components/DraftModal";
 import { EmptyState } from "@/components/EmptyState";
-import { ErrorNote, Figures, PageHeader, PageSkeleton, SectionTitle } from "@/components/Page";
+import {
+  ErrorNote,
+  Figures,
+  PageHeader,
+  PageSkeleton,
+  SectionTitle,
+} from "@/components/Page";
 import { Tag } from "@/components/Risk";
 import { Segmented } from "@/components/Segmented";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   api,
   money,
@@ -27,8 +40,16 @@ type Audit = { subscriptions: Subscription[]; utilities: Utility[] };
 const FILTERS = [
   { key: "all", label: "All", test: () => true },
   { key: "breached", label: "Breached", test: (s: Subscription) => !!s.breach },
-  { key: "rises", label: "Price rises", test: (s: Subscription) => !!s.price_rise },
-  { key: "unused", label: "Unused", test: (s: Subscription) => s.likely_unused },
+  {
+    key: "rises",
+    label: "Price rises",
+    test: (s: Subscription) => !!s.price_rise,
+  },
+  {
+    key: "unused",
+    label: "Unused",
+    test: (s: Subscription) => s.likely_unused,
+  },
 ] as const;
 type FilterKey = (typeof FILTERS)[number]["key"];
 
@@ -38,11 +59,17 @@ export default function AuditPage() {
   const [overlaps, setOverlaps] = useState<OverlapSuggestions | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>("all");
-  const [drafting, setDrafting] = useState<{ request: DraftRequest; title: string } | null>(null);
+  const [drafting, setDrafting] = useState<{
+    request: DraftRequest;
+    title: string;
+  } | null>(null);
 
   const load = useCallback(
     () =>
-      Promise.all([api<Audit>("/api/audit/subscriptions"), api<AuditSummary>("/api/audit/summary")])
+      Promise.all([
+        api<Audit>("/api/audit/subscriptions"),
+        api<AuditSummary>("/api/audit/summary"),
+      ])
         .then(([a, s]) => {
           setAudit(a);
           setSummary(s);
@@ -84,12 +111,19 @@ export default function AuditPage() {
         </div>
       </div>
     );
-  if (!audit || !summary) return <PageSkeleton label="Loading the spend audit…" />;
+  if (!audit || !summary)
+    return <PageSkeleton label="Loading the spend audit…" />;
   if (audit.subscriptions.length === 0) {
     return (
       <div>
-        <PageHeader title="Spend Audit">Who has your card? Every vendor billing the business, from your statement.</PageHeader>
-        <EmptyState>No subscriptions found yet. Once you upload a statement, every vendor billing your card shows up here.</EmptyState>
+        <PageHeader title="Spend Audit">
+          Who has your card? Every vendor billing the business, from your
+          statement.
+        </PageHeader>
+        <EmptyState>
+          No subscriptions found yet. Once you upload a statement, every vendor
+          billing your card shows up here.
+        </EmptyState>
       </div>
     );
   }
@@ -100,13 +134,24 @@ export default function AuditPage() {
 
   return (
     <div>
-      <PageHeader title="Spend Audit">Who has your card? Every subscription billing the business, from your statement.</PageHeader>
+      <PageHeader title="Spend Audit">
+        Who has your card? Every subscription billing the business, from your
+        statement.
+      </PageHeader>
 
       <div className="mt-8">
         <Figures
           items={[
-            { label: "Subscription spend", value: money(summary.monthly_subscription_spend), note: "a month, on card billers" },
-            { label: "Subscriptions", value: String(summary.subscription_count), note: `${summary.price_rise_count} with a price rise` },
+            {
+              label: "Subscription spend",
+              value: money(summary.monthly_subscription_spend),
+              note: "a month, on card billers",
+            },
+            {
+              label: "Subscriptions",
+              value: String(summary.subscription_count),
+              note: `${summary.price_rise_count} with a price rise`,
+            },
             {
               label: "Breached vendors",
               value: String(summary.breached_count),
@@ -129,12 +174,24 @@ export default function AuditPage() {
             {subs
               .filter((s) => s.breach)
               .map((s) => (
-                <Attention key={`b${s.payee_id}`} icon={OctagonX} tone="text-risk" word="Breached" text={s.breach!.message} />
+                <Attention
+                  key={`b${s.payee_id}`}
+                  icon={OctagonX}
+                  tone="text-risk"
+                  word="Breached"
+                  text={s.breach!.message}
+                />
               ))}
             {subs
               .filter((s) => s.price_rise)
               .map((s) => (
-                <Attention key={`p${s.payee_id}`} icon={TrendingUp} tone="text-caution" word="Price rise" text={s.price_rise!.message} />
+                <Attention
+                  key={`p${s.payee_id}`}
+                  icon={TrendingUp}
+                  tone="text-caution"
+                  word="Price rise"
+                  text={s.price_rise!.message}
+                />
               ))}
             {summary.likely_unused_count > 0 && (
               <Attention
@@ -152,15 +209,30 @@ export default function AuditPage() {
           <p className="mt-1 text-sm text-ink-3">Per month, top {top.length}</p>
           <ul className="mt-3 space-y-2">
             {top.map((s) => (
-              <li key={s.payee_id} className="grid grid-cols-[8.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 text-sm">
+              <li
+                key={s.payee_id}
+                className="grid grid-cols-[8.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 text-sm"
+              >
                 <span className="flex items-center gap-1 truncate">
                   {s.name}
-                  {s.price_rise && <TrendingUp className="size-3.5 shrink-0 text-caution" aria-label="price rise" />}
+                  {s.price_rise && (
+                    <TrendingUp
+                      className="size-3.5 shrink-0 text-caution"
+                      aria-label="price rise"
+                    />
+                  )}
                 </span>
                 <span className="h-2 bg-sunken" aria-hidden="true">
-                  <span className="block h-2 bg-ink-2" style={{ width: `${(s.monthly_cost / top[0].monthly_cost) * 100}%` }} />
+                  <span
+                    className="block h-2 bg-ink-2"
+                    style={{
+                      width: `${(s.monthly_cost / top[0].monthly_cost) * 100}%`,
+                    }}
+                  />
                 </span>
-                <span className="text-right font-mono tabular-nums">{money(s.monthly_cost)}</span>
+                <span className="text-right font-mono tabular-nums">
+                  {money(s.monthly_cost)}
+                </span>
               </li>
             ))}
           </ul>
@@ -170,19 +242,24 @@ export default function AuditPage() {
       <section className="mt-14" aria-labelledby="all-subs">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <SectionTitle id="all-subs">Every subscription</SectionTitle>
-          <Segmented
-            label="Show"
-            value={filter}
-            onSelect={setFilter}
-            options={FILTERS.map((f) => ({
-              key: f.key,
-              label: (
-                <>
-                  {f.label} <span className="font-mono text-ink-3">{subs.filter(f.test).length}</span>
-                </>
-              ),
-            }))}
-          />
+          <div className="-mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 sm:mx-0 sm:max-w-full sm:px-0">
+            <Segmented
+              label="Show"
+              value={filter}
+              onSelect={setFilter}
+              options={FILTERS.map((f) => ({
+                key: f.key,
+                label: (
+                  <>
+                    {f.label}{" "}
+                    <span className="font-mono text-ink-3">
+                      {subs.filter(f.test).length}
+                    </span>
+                  </>
+                ),
+              }))}
+            />
+          </div>
         </div>
         <div className="mt-4 border-t-2 border-ink">
           <Table>
@@ -204,14 +281,23 @@ export default function AuditPage() {
                   <TableCell className="whitespace-normal">
                     <p className="font-medium">{s.name}</p>
                     {s.likely_unused && s.user_marked === null && (
-                      <p className="mt-1 max-w-xs text-xs leading-relaxed text-ink-2">Looks unused, please confirm. {s.unused_reasons.join(" ")}</p>
+                      <p className="mt-1 max-w-xs text-xs leading-relaxed text-ink-2">
+                        Looks unused, please confirm.{" "}
+                        {s.unused_reasons.join(" ")}
+                      </p>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <span className="font-mono tabular-nums">{money(s.monthly_cost)}</span>
-                    <span className="block text-xs text-ink-3 capitalize">{s.cadence}</span>
+                    <span className="font-mono tabular-nums">
+                      {money(s.monthly_cost)}
+                    </span>
+                    <span className="block text-xs text-ink-3 capitalize">
+                      {s.cadence}
+                    </span>
                   </TableCell>
-                  <TableCell className="font-mono text-ink-2">{s.next_charge ? shortDate(s.next_charge) : "—"}</TableCell>
+                  <TableCell className="font-mono text-ink-2">
+                    {s.next_charge ? shortDate(s.next_charge) : "—"}
+                  </TableCell>
                   <TableCell className="whitespace-normal">
                     <ul className="space-y-1 text-sm">
                       {s.breach && (
@@ -223,7 +309,8 @@ export default function AuditPage() {
                         <Noticed icon={TrendingUp} tone="text-caution">
                           Up {s.price_rise.percent}%{" "}
                           <span className="font-mono text-ink-2">
-                            {money(s.price_rise.from)} → {money(s.price_rise.to)}
+                            {money(s.price_rise.from)} →{" "}
+                            {money(s.price_rise.to)}
                           </span>
                         </Noticed>
                       )}
@@ -235,7 +322,9 @@ export default function AuditPage() {
                     </ul>
                     {(s.overlaps_with || s.after_trial) && (
                       <p className="mt-1.5 flex flex-wrap gap-1">
-                        {s.overlaps_with && <Tag>Overlaps with {s.overlaps_with}</Tag>}
+                        {s.overlaps_with && (
+                          <Tag>Overlaps with {s.overlaps_with}</Tag>
+                        )}
                         {s.after_trial && <Tag>Paid after a £1 trial</Tag>}
                       </p>
                     )}
@@ -245,10 +334,26 @@ export default function AuditPage() {
                       size="sm"
                       label={`Is ${s.name} still used?`}
                       value={s.user_marked}
-                      onSelect={(key) => mark(s, s.user_marked === key ? null : key === "used")}
+                      onSelect={(key) =>
+                        mark(s, s.user_marked === key ? null : key === "used")
+                      }
                       options={[
-                        { key: "used", label: "Used", title: s.user_marked === "used" ? "Click again to clear" : "Mark as used" },
-                        { key: "unused", label: "Not used", title: s.user_marked === "unused" ? "Click again to clear" : "Mark as not used" },
+                        {
+                          key: "used",
+                          label: "Used",
+                          title:
+                            s.user_marked === "used"
+                              ? "Click again to clear"
+                              : "Mark as used",
+                        },
+                        {
+                          key: "unused",
+                          label: "Not used",
+                          title:
+                            s.user_marked === "unused"
+                              ? "Click again to clear"
+                              : "Mark as not used",
+                        },
                       ]}
                     />
                   </TableCell>
@@ -259,7 +364,15 @@ export default function AuditPage() {
                           variant="link"
                           size="sm"
                           className="h-auto p-0"
-                          onClick={() => setDrafting({ request: { type: "cancel_subscription", payee_id: s.payee_id }, title: s.name })}
+                          onClick={() =>
+                            setDrafting({
+                              request: {
+                                type: "cancel_subscription",
+                                payee_id: s.payee_id,
+                              },
+                              title: s.name,
+                            })
+                          }
                         >
                           Draft cancellation
                         </Button>
@@ -269,7 +382,15 @@ export default function AuditPage() {
                           variant="link"
                           size="sm"
                           className="h-auto p-0"
-                          onClick={() => setDrafting({ request: { type: "gdpr_delete", payee_id: s.payee_id }, title: s.name })}
+                          onClick={() =>
+                            setDrafting({
+                              request: {
+                                type: "gdpr_delete",
+                                payee_id: s.payee_id,
+                              },
+                              title: s.name,
+                            })
+                          }
                         >
                           Draft data-deletion request
                         </Button>
@@ -290,21 +411,36 @@ export default function AuditPage() {
           </SectionTitle>
           <ul className="mt-3 border-t border-ink text-sm">
             {audit.utilities.map((u) => (
-              <li key={u.payee_id} className="flex justify-between border-b border-rule py-2.5">
+              <li
+                key={u.payee_id}
+                className="flex justify-between border-b border-rule py-2.5"
+              >
                 <span>{u.name}</span>
-                <span className="font-mono text-ink-2 tabular-nums">about {money(u.typical_monthly_cost)}/mo</span>
+                <span className="font-mono text-ink-2 tabular-nums">
+                  about {money(u.typical_monthly_cost)}/mo
+                </span>
               </li>
             ))}
           </ul>
         </section>
         {overlaps && overlaps.groups.length > 0 && (
           <section aria-labelledby="overlaps">
-            <SectionTitle id="overlaps" note={overlaps.source === "llm" ? "AI suggestion" : "from the overlap rules"}>
+            <SectionTitle
+              id="overlaps"
+              note={
+                overlaps.source === "llm"
+                  ? "AI suggestion"
+                  : "from the overlap rules"
+              }
+            >
               Tools that overlap
             </SectionTitle>
             <ul className="mt-3 border-t border-ink text-sm">
               {overlaps.groups.map((g) => (
-                <li key={g.tools.join()} className="border-b border-rule py-2.5">
+                <li
+                  key={g.tools.join()}
+                  className="border-b border-rule py-2.5"
+                >
                   <p className="font-medium">{g.tools.join(" · ")}</p>
                   <p className="mt-0.5 text-ink-2">{g.reason}</p>
                 </li>
@@ -313,15 +449,33 @@ export default function AuditPage() {
           </section>
         )}
       </div>
-      {drafting && <DraftModal request={drafting.request} title={drafting.title} onClose={() => setDrafting(null)} />}
+      {drafting && (
+        <DraftModal
+          request={drafting.request}
+          title={drafting.title}
+          onClose={() => setDrafting(null)}
+        />
+      )}
     </div>
   );
 }
 
-function Attention({ icon: Icon, tone, word, text }: { icon: typeof OctagonX; tone: string; word: string; text: string }) {
+function Attention({
+  icon: Icon,
+  tone,
+  word,
+  text,
+}: {
+  icon: typeof OctagonX;
+  tone: string;
+  word: string;
+  text: string;
+}) {
   return (
     <li className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 border-b border-rule py-3 text-sm max-sm:grid-cols-1 max-sm:gap-1">
-      <span className={cn("inline-flex items-center gap-1.5 font-semibold", tone)}>
+      <span
+        className={cn("inline-flex items-center gap-1.5 font-semibold", tone)}
+      >
         <Icon className="size-4 shrink-0" aria-hidden="true" />
         {word}
       </span>
@@ -330,12 +484,22 @@ function Attention({ icon: Icon, tone, word, text }: { icon: typeof OctagonX; to
   );
 }
 
-function Noticed({ icon: Icon, tone, children }: { icon: typeof OctagonX; tone: string; children: React.ReactNode }) {
+function Noticed({
+  icon: Icon,
+  tone,
+  children,
+}: {
+  icon: typeof OctagonX;
+  tone: string;
+  children: React.ReactNode;
+}) {
   return (
     <li className="flex items-start gap-1.5">
-      <Icon className={cn("mt-0.5 size-3.5 shrink-0", tone)} aria-hidden="true" />
+      <Icon
+        className={cn("mt-0.5 size-3.5 shrink-0", tone)}
+        aria-hidden="true"
+      />
       <span className={cn("font-medium", tone)}>{children}</span>
     </li>
   );
 }
-
