@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { InvoiceResultView } from "@/components/InvoiceResultView";
+import { PrototypeVariants } from "./prototype-variants";
 import { api, money, VERDICT_ICON, type InvoiceResult, type InvoiceRow, type Verdict } from "@/lib/api";
 
 const STEPS = ["Reading invoice", "Matching supplier", "Running 8 checks"];
@@ -17,6 +18,11 @@ export default function InvoiceCheckPage() {
   const [result, setResult] = useState<InvoiceResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<InvoiceRow[]>([]);
+
+  // PROTOTYPE (redesign stage 3): ?variant=A|B|C shows the three directions.
+  const [variant, setVariant] = useState<string | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- throwaway prototype switch
+  useEffect(() => setVariant(new URLSearchParams(window.location.search).get("variant")), []);
 
   const loadHistory = () => api<InvoiceRow[]>("/api/invoices").then(setHistory).catch(() => {});
   useEffect(() => {
@@ -56,6 +62,8 @@ export default function InvoiceCheckPage() {
     setError(null);
     setResult(await api<InvoiceResult>(`/api/invoices/${id}`));
   }
+
+  if (variant) return <PrototypeVariants variant={variant} />;
 
   return (
     <div className="flex flex-col gap-8 lg:flex-row">
