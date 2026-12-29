@@ -1,15 +1,17 @@
 # Session handoff: PayeeGuard
 
-_Last updated: 2026-12-29, after Phase 3 (Invoice Check) and its deck update._
+_Last updated: 2026-12-29, after Phase 3 (Invoice Check) and the deck restructure (PR #5). Next: Phase 4._
 
 ## Start here
 1. Read `CLAUDE.md` (workflow rules and the GPAM stack) and `planning/README.md`.
-2. Work on branch **`claude/vibrant-keller-wxlvp1`**. PRs #2–#4 (Phases 0–3) are merged; PR #5 (deck restructure) is open:
-   https://github.com/Sarthak-Sachdev/encode-hackathon-26/pull/5. Before pushing, check the PR's state: if it was merged, rebase the branch on `main` and open a new PR.
-3. Next task: **Phase 4, Spend Audit** (`planning/phase-4-spend-audit.md`). Phases 2 and 3 are done.
+2. **Everything is merged into `main`** (PRs #2–#5: Phases 0–3 and the deck restructure). Start the new phase's branch from the latest `main` (`git fetch origin main` first: a local `origin/main` can be stale). The user opens a PR per stage and merges it themselves, often while work continues: before each push, check the PR's state with `gh api repos/Sarthak-Sachdev/encode-hackathon-26/pulls/<n>`, and if it was merged, rebase onto `main` and open a new PR.
+3. Next task: **Phase 4, Spend Audit** (`planning/phase-4-spend-audit.md`); the plan is below. Phases 0–3 are done.
+4. Read the memory notes too (hackathon rules, deck and solo-team notes).
 
 ## Deadline
-Evaluation: **30 Dec 2026, 10:00 PM**, 5 min pitch + 3 min Q&A. Mandatory submissions: GitHub link, demo video, project description, PPT. Rules and slide mapping: `deck/README.md`. The user wants each stage perfect before moving to the next.
+Evaluation: **30 Dec 2026, 10:00 PM**, 5 min pitch + 3 min Q&A. Mandatory submissions: GitHub link, demo video, project description, PPT. Rules and slide mapping: `deck/README.md`. The user wants **each stage perfect before moving to the next**: finish, verify, update the deck, then ask before starting the next phase.
+
+Still to do before the deadline, in order: Phase 4 (Spend Audit) → project description (mandatory; README-style, also for the submission form) → Phase 5 drafted emails (if time allows) → polish. The user records the demo video and submits.
 
 ## About the user
 - **Solo team**, building for the Encode hackathon (Open Innovation track). Usually **away from their computer**, following in the Claude app, so send deliverables as files (`SendUserFile`, status `proactive`).
@@ -41,7 +43,44 @@ Evaluation: **30 Dec 2026, 10:00 PM**, 5 min pitch + 3 min Q&A. Mandatory submis
 - Scoring decided in Phase 1 design: any High flag → high_risk; else score ≥ 40 → caution. Medium = 40 points, Low = 15 (so one Medium = caution).
 
 ## Phase 4 plan (next)
-Per `planning/phase-4-spend-audit.md`, test-first against `expected.json["statement"]`: subscriptions = recurring payees with category `saas` (the ledger already gives exactly the 23), £754.77/month, price rises (Adobe, Slack), breaches from `backend/app/data/breaches.json`, likely unused + overlaps, £81.73/month savings. Swap the `spendAudit` sketch in `deck/build.js` for a real screenshot.
+Spec: `planning/phase-4-spend-audit.md`. Ground truth: `expected.json["statement"]`. Build test-first (GPAM loop in CLAUDE.md).
+
+**What's already there:**
+- The ledger already gives exactly the 23 subscriptions: recurring payees with category `saas`. Utilities (BT, British Gas) are recurring but category `utility`, so they're shown separately.
+- `backend/app/audit/` exists, with only `__init__.py`.
+- `frontend/app/audit/page.tsx` is a `ComingSoon` placeholder, already in the sidebar.
+- Breach list: `backend/app/data/breaches.json`. It has 3 fictional entries: PixelVault Stock and CloudNest Backup, plus QuickInvoice Hub, a decoy that must **not** match.
+- There is **no `Subscription` table** in `models.py`. Simplest path: derive subscriptions from `Payee` + `Transaction` on each request. Store only the user's **Used / Not used** toggle; it can go in a small new table, or a column on `Payee`. `create_all` doesn't alter tables, so delete the old DB or reset.
+
+**Expected results (tests must assert these):**
+- 23 subscriptions, **£754.77/month** (annual ÷ 12, weekly × 52 ÷ 12).
+- Price rises, using the rule last charge vs median of the previous 3, ≥ 10% **and** ≥ £2:
+  - Adobe Creative Cloud £56.98 → £79.97 in 2026-10.
+  - Slack £87.75 → £105.30 in 2026-11.
+  - Nothing else.
+- Breached: PixelVault Stock and CloudNest Backup, with zero false flags.
+- Likely unused: Zoom, Dropbox, Loom, Grammarly, Typeform.
+  - Overlaps: Zoom ↔ Google Workspace (Google Meet), Dropbox ↔ Google Workspace (Google Drive).
+  - Potential savings: **£81.73/month ≈ £981/year**.
+  - There's no usage data, so "likely unused" must be a deterministic heuristic that reproduces exactly these 5. First check how `generate.py` made them, so the rule is honest and not a hard-coded list.
+  - An AI call may *suggest* overlaps, with a fallback (CLAUDE.md: rules decide).
+  - The UI says "likely unused, please confirm", with the user toggle.
+- `GET /api/audit/summary`, shape as in the phase doc, plus a list endpoint for the table and `PATCH` for the toggle.
+
+**UI:**
+- Headline cards: monthly spend, number of subscriptions, number breached, annual savings.
+- Spend by category, or the top vendors. No chart library is installed: plain Tailwind bars are enough.
+- Table with flag chips and filter chips (All / Breached / Price rises / Unused).
+- Row actions "Draft cancellation" / "Draft data-deletion request" stay disabled ("coming soon") until Phase 5.
+- Dashboard (4.7): headline cards, recent invoice checks, and one "money-out risk" line.
+
+**Then the deck:**
+- Add an `audit` shot to `deck/capture.mjs`, after `payee-notion`, which loads the data.
+- In `deck/build.js`, swap the `spendAudit` sketch for the screenshot (`concept: false`) and delete the sketch from `sketches/sketches.js`. Consider a real dashboard screenshot too.
+- Set `status.json` phase 4 to done and 5 to next.
+- `make deck`, then check every slide visually (LibreOffice render).
+- Keep the slide-8 cost table unless the user supplies measured figures.
+- Tick the boxes in the phase doc (be honest about leftovers), update `docs/DEMO_RECORDING.md` if the shot list changes, then `make demo` / `make demo-offline` smoke test, Playwright end-to-end, commit, PR, and send the user the pptx.
 
 ## Environment gotchas (learned the hard way)
 - Python venv: `backend/.venv` (created with `uv`; the Makefile uses `python3 -m venv`). Run tests with `make test`.
@@ -51,14 +90,14 @@ Per `planning/phase-4-spend-audit.md`, test-first against `expected.json["statem
 - Sketch pages must load via `file://` (written to `deck/sketches/_page.html`), not `setContent`, or fonts and rough.js won't load.
 - Deck QA: LibreOffice render via the pptx skill's `scripts/office/soffice.py`, then `pdftoppm`. `deck/apply_theme.js` is a copy from the pptx skill, so the build works without it.
 - No Anthropic API key in this sandbox: the live AI path (`make check-llm`) has **never been run**, including the merchant-normalisation batch call (tested with a mock only). Everything was verified in fallback mode.
-- `deck/capture.mjs` loads demo data with `POST /api/demo/reset` in the `payees` shot's `prepare`; later shots reuse that data, so keep it first among data-dependent shots.
+- `deck/capture.mjs` loads demo data with `POST /api/demo/reset` in the `payee-notion` shot's `prepare`; later shots reuse that data, so keep it first among data-dependent shots.
 - GitHub: only `gh api` (REST) works; PRs via `gh api repos/.../pulls`.
 - Phase 3 added columns to `Invoice` (`email_subject`, `email_text`, `extraction_source`). `create_all` doesn't alter existing tables, so delete an old `backend/payeeguard.db` (`make demo` does this) or call `/api/demo/reset`.
 - This SQLModel version rejects naive datetimes: use `datetime.now(timezone.utc)` for timestamp defaults.
 
 ## Open items to raise with the user
 - Confirm the P/A/M packs of the GPAM stack.
-- The **$2.77B** FBI IC3 2024 figure is confirmed via secondary sources (Abnormal Security, Fox Business); ic3.gov itself is blocked from the sandbox.
-- Slide 8's AI costs are upper estimates from Anthropic's published prices ($4 / $20 per MTok for Claude Opus 5.6); the user will replace them with measured usage at the end.
+- Slide 8 (operating costs) means **running costs** of the product: the user confirmed this. Its AI costs are upper estimates from Anthropic's published prices ($4 / $20 per MTok for Claude Opus 5.6); the user may send measured figures later: swap them into the `rows` table in `deck/build.js`.
+- Settled, no need to raise again: the **$2.77B** FBI IC3 2024 figure was confirmed via secondary sources (Abnormal Security, Fox Business); ic3.gov is blocked from the sandbox.
 - Run `make check-llm` on their machine once to prove the live AI path.
 - Phase 0 leftovers: fresh-clone timing on a second machine; `docker-compose` (optional, not done).
