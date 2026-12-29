@@ -36,29 +36,6 @@ const SKETCHES = {
     d.note(440, 730, 560, 140, "AI reads messy text + drafts emails.\nDeterministic rules decide the verdict.\nAccount numbers masked before AI.");
   },
 
-  // Concept wireframe for the Invoice Check verdict screen (Phase 3).
-  invoiceCheck(d) {
-    d.box(40, 30, 1520, 840, null, { fill: "white", rounded: false });
-    d.text(80, 80, "Invoice Check", { size: 48, bold: true });
-    d.text(1520, 80, "concept sketch: real screenshot after Phase 3", { size: 28, align: "right", color: "#868e96" });
-    d.box(80, 130, 1440, 130, "HIGH RISK: don't pay this invoice yet", { fill: "red", size: 52,
-      sub: "Acme Print Ltd · ACME-2026-038 · £1,330.80" });
-    const flags = [
-      ["Bank details changed", "6 previous payments went to 20-45-77 ****7265. This invoice says 04-00-75 ****4756."],
-      ["Look-alike sender domain", "acme-prints.co.uk is not acme.co.uk (the domain on every past invoice)."],
-      ["Pressure language", "\"changed banks\", \"pay today\", \"reply by email only\""],
-    ];
-    flags.forEach(([t, s], i) => {
-      const y = 300 + i * 125;
-      d.ellipse(130, y + 50, 60, 60, "!", { fill: "red", size: 40 });
-      d.text(185, y + 30, t, { size: 38, bold: true });
-      d.text(185, y + 72, s, { size: 28, color: "#495057" });
-    });
-    d.box(80, 690, 660, 150, "Previously", { fill: "green", size: 34, sub: "20-45-77 · ****7265\naccounts@acme.co.uk" });
-    d.box(780, 690, 400, 150, "This invoice", { fill: "red", size: 34, sub: "04-00-75 · ****4756\nacme-prints.co.uk" });
-    d.box(1220, 720, 300, 90, "Verify with supplier", { fill: "violet", size: 32 });
-  },
-
   // Concept wireframe for the Spend Audit page (Phase 4).
   spendAudit(d) {
     d.box(40, 30, 1520, 840, null, { fill: "white", rounded: false });

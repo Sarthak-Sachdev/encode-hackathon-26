@@ -36,8 +36,23 @@ const SHOTS = {
     },
     clip: { x: 230, y: 0, width: 1210, height: 810 },
   },
-  invoices: { path: "/invoices" },
+  "invoice-fraud": {
+    path: "/invoices",
+    prepare: (page) => checkInvoice(page, "fraud_acme_ACME-2026-038"),
+    fullPage: true,
+    clip: { x: 240, y: 300, width: 900, height: 600 },
+  },
 };
+
+// Drop a demo invoice PDF and its email on the Invoice Check page and wait for the verdict.
+async function checkInvoice(page, name) {
+  await page.setInputFiles("input[type=file]", [
+    join(repo, "sample-data/invoices", `${name}.pdf`),
+    join(repo, "sample-data/emails", `${name}.eml`),
+  ]);
+  await page.click("text=Check invoice");
+  await page.waitForSelector("[aria-label=Verdict]");
+}
 
 const procs = [];
 function start(cmd, args, cwd, env = {}) {

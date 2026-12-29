@@ -1,7 +1,7 @@
 from collections import Counter
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, UploadFile
+from fastapi import Body, Depends, FastAPI, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import func
@@ -12,7 +12,9 @@ from app.db import engine, get_session, init_db, reset_db
 from app.ingest.csv_parser import StatementFormatError
 from app.ingest.statement import ingest_statement
 from app.llm.client import complete_json, llm_enabled
-from app.models import Payee, Transaction
+from app.invoice import service as invoices
+from app.invoice.extractor import InvoiceReadError
+from app.models import Invoice, Payee, RiskAssessment, Transaction
 
 DEMO_STATEMENT = REPO_ROOT / "sample-data" / "statements" / "northwind_2026H2.csv"
 
@@ -97,6 +99,62 @@ def get_payee(payee_id: int, session: Session = Depends(get_session)) -> dict:
         # The descriptions that were merged into this payee: shows off the normalisation.
         "raw_descriptions": [{"raw_description": d, "count": n} for d, n in raw.most_common()],
     }
+
+
+@app.post("/api/invoices")
+async def check_invoice(
+    invoice: UploadFile,
+    email_text: str | None = Form(None),
+    email_file: UploadFile | None = None,
+    session: Session = Depends(get_session),
+) -> dict:
+    """Upload an invoice PDF, plus optionally the email it came with (pasted, or as a .eml file)."""
+    raw_email = email_text
+    if email_file is not None:
+        raw_email = (await email_file.read()).decode("utf-8", errors="replace")
+    try:
+        return invoices.check_invoice(await invoice.read(), invoice.filename or "invoice.pdf", raw_email, session)
+    except InvoiceReadError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.get("/api/invoices")
+def list_invoices(session: Session = Depends(get_session)) -> list[dict]:
+    verdicts = {a.invoice_id: a for a in session.exec(select(RiskAssessment)).all()}
+    rows = session.exec(select(Invoice).order_by(Invoice.uploaded_at.desc())).all()
+    return [
+        {"id": i.id, "file_name": i.file_name, "supplier_name": i.supplier_name, "invoice_number": i.invoice_number,
+         "amount": i.amount, "uploaded_at": i.uploaded_at, "verified": i.verified,
+         "verdict": verdicts[i.id].verdict if i.id in verdicts else None}
+        for i in rows
+    ]
+
+
+def _invoice(invoice_id: int, session: Session) -> Invoice:
+    inv = session.get(Invoice, invoice_id)
+    if inv is None:
+        raise HTTPException(404, "No such invoice.")
+    return inv
+
+
+@app.get("/api/invoices/{invoice_id}")
+def get_invoice(invoice_id: int, session: Session = Depends(get_session)) -> dict:
+    return invoices.result(_invoice(invoice_id, session), session)
+
+
+@app.post("/api/invoices/{invoice_id}/recheck")
+def recheck_invoice(invoice_id: int, changes: dict = Body(...), session: Session = Depends(get_session)) -> dict:
+    """Correct extracted fields (e.g. a misread amount) and run the checks again."""
+    try:
+        return invoices.recheck(_invoice(invoice_id, session), changes, session)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.post("/api/invoices/{invoice_id}/verify")
+def verify_invoice(invoice_id: int, session: Session = Depends(get_session)) -> dict:
+    """The user confirmed the invoice with the supplier: remember its domain and bank account."""
+    return invoices.verify(_invoice(invoice_id, session), session)
 
 
 @app.post("/api/demo/reset")

@@ -11,11 +11,11 @@ const { applyTheme } = require(process.env.PPTX_SKILL_DIR
 const A = (f) => path.join(__dirname, "assets", f);
 const status = JSON.parse(fs.readFileSync(path.join(__dirname, "status.json"), "utf8"));
 
-// Swap these to real screenshots as phases ship (e.g. invoiceCheck: A("app-invoice-fraud.png")).
+// Swap these to real screenshots as phases ship (e.g. spendAudit: A("app-audit.png")).
 const IMAGES = {
   problem: { file: A("sketch-problem.png"), ratio: 16 / 9, concept: false },
   architecture: { file: A("sketch-architecture.png"), ratio: 16 / 9, concept: false },
-  invoiceCheck: { file: A("sketch-invoiceCheck.png"), ratio: 16 / 9, concept: true },
+  invoiceCheck: { file: A("app-invoice-fraud.png"), ratio: 900 / 600, concept: false },
   spendAudit: { file: A("sketch-spendAudit.png"), ratio: 16 / 9, concept: true },
   gpam: { file: A("sketch-gpam.png"), ratio: 16 / 9, concept: false },
   dashboard: { file: A("app-dashboard.png"), ratio: 1000 / 330, concept: false },
@@ -198,7 +198,9 @@ pres.addSection({ title: "Solution" });
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
   title(s, "Invoice Check: a verdict with reasons, not a black box");
-  image(s, "invoiceCheck", { x: M, y: 1.35, w: 8.0, h: 4.5 });
+  image(s, "invoiceCheck", { x: M, y: 1.35, w: 8.0, h: 5.0, name: "invoice check screenshot" });
+  text(s, "Real screenshot: the fake Acme invoice and its email, checked against the payee ledger", { x: M, y: 6.42, w: 8.0, h: 0.3,
+    fontSize: 11, italic: true, color: C.accent6, objectName: "invoice caption" });
   const rules = ["Bank details changed", "Look-alike domain", "New payee, high value", "Unusual amount",
     "Urgency language", "Domain mismatch", "Duplicate invoice", "Free-mail sender"];
   text(s, "8 explainable checks", { x: 8.95, y: 1.45, w: 3.8, h: 0.45, fontSize: 18, bold: true, color: C.text2,

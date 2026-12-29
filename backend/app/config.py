@@ -22,5 +22,8 @@ class Settings(BaseSettings):
     # (offline demos, no API key, tests).
     llm_disabled: bool = False
 
+    # Invoice Check: a new supplier's first invoice above this is flagged (NEW_PAYEE_HIGH_VALUE).
+    new_payee_threshold: float = 1000.0
+
 
 settings = Settings()
