@@ -142,3 +142,6 @@ def test_recurring_rules():
     weekly = [date(2026, 7, d) for d in (1, 8, 15, 22)]
     assert detect_recurring(weekly, [5.0] * 4)[0] == "weekly"
     assert detect_recurring([date(2026, 7, 1), date(2026, 7, 20), date(2026, 9, 1)], [5.0] * 3)[0] is None
+    # A £1 trial charge before full price is skipped, not treated as a wild amount swing.
+    assert detect_recurring(monthly, [1.0] + [12.5] * 5)[0] == "monthly"
+    assert detect_recurring(monthly[:3], [1.0, 1.0, 1.0])[0] == "monthly"  # all £1: nothing to skip

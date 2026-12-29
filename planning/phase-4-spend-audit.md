@@ -6,56 +6,56 @@
 ## Tasks
 
 ### 4.1 Subscription derivation (`audit/subscriptions.py`)
-- [ ] Recurring payees (from Phase 2) with category `saas` → `Subscription` (utilities are shown in their own small section, not counted as subscriptions; this matches `expected.json`)
-- [ ] `monthly_cost` normalised (annual ÷ 12, weekly × 52 ÷ 12)
-- [ ] Exclude payroll, rent, tax and income
+- [x] Recurring payees (from Phase 2) with category `saas` → `Subscription` (utilities are shown in their own small section, not counted as subscriptions; this matches `expected.json`)
+- [x] `monthly_cost` normalised (annual ÷ 12, weekly × 52 ÷ 12)
+- [x] Exclude payroll, rent, tax and income (only category `saas` counts)
 
 ### 4.2 Price-change detection (`audit/price_change.py`)
-- [ ] Compare the last charge with the median of the previous 3 charges
-- [ ] Flag if the change is ≥ 10% **and** ≥ £2
-- [ ] Message: *"Adobe Creative Cloud went from £56.98 → £79.97 (+40%) in October."*
+- [x] Compare each charge with the median of the 3 charges before it; report the most recent rise, at the first charge at the new price, and only if the new price has held since (later charges within 2%). Checking only the very last charge would miss Adobe (its new price has stood for 3 months); checking every charge without the "held" condition falsely flags usage-billed AWS (£41.18 → £47.31, then back down)
+- [x] Flag if the change is ≥ 10% **and** ≥ £2
+- [x] Message: *"Adobe Creative Cloud went from £56.98 → £79.97 (+40%) in October."*
 
 ### 4.3 Breach check (`audit/breach_check.py`)
-- [ ] Match payees against `breaches.json` by canonical name and domain (fuzzy)
-- [ ] Flag with breach date and data types exposed
-- [ ] Message: *"VendorX reported a breach on 2026-09-14 exposing emails and payment card data. Consider replacing the card used with this vendor."*
-- [ ] Optional stretch: use the HaveIBeenPwned public breach list API if network access allows, and fall back to the local file
+- [x] Match payees against `breaches.json` by canonical name and domain (fuzzy)
+- [x] Flag with breach date and data types exposed
+- [x] Message: *"VendorX reported a breach on 2026-09-14 exposing emails and payment card data. Consider replacing the card used with this vendor."*
+- [ ] Optional stretch (not done): use the HaveIBeenPwned public breach list API if network access allows, and fall back to the local file
 
 ### 4.4 "Likely unused" detection
 For an MVP there's no usage data, so combine heuristics with user input:
-- [ ] Heuristic suggestions: small steady charge with no related activity, duplicate tools in the same category (e.g. Zoom + Google Meet via Workspace, Dropbox + Google Drive), or charges that started after a free-trial-looking £0/£1 charge
-- [ ] LLM-assisted **overlap detection**: send the list of SaaS names and get back groups of overlapping tools with a one-line reason
-- [ ] User toggle: **Used / Not used** per subscription (persisted with `PATCH`)
+- [x] Heuristic suggestions (`audit/unused.py`): a tool whose job is already in a suite you pay for (Zoom → Google Meet, Dropbox → Google Drive in Google Workspace), and charges that started after a £1 trial (Loom, Grammarly, Typeform; the demo data gained these trial charges in `generate.py`). "Small steady charge with no related activity" is not built: the statement has no activity signal to check
+- [x] LLM-assisted **overlap detection**: send the list of SaaS names and get back groups of overlapping tools with a one-line reason. Shown as a suggestion only (the rules decide "likely unused"); falls back to the rule table. Tested with a mock: the live call has not been run (no API key in the build sandbox)
+- [x] User toggle: **Used / Not used** per subscription (persisted with `PATCH`)
 
 ### 4.5 Summary endpoint
-- [ ] `GET /api/audit/summary` →
+- [x] `GET /api/audit/summary` → (plus `GET /api/audit/subscriptions`, `PATCH /api/audit/subscriptions/{payee_id}`, `GET /api/audit/overlaps`)
   ```json
-  { "monthly_subscription_spend": 412.37, "subscription_count": 23,
+  { "monthly_subscription_spend": 754.77, "subscription_count": 23,
     "breached_count": 2, "price_rise_count": 2, "likely_unused_count": 5,
-    "potential_monthly_savings": 96.40, "annualised_savings": 1156.80 }
+    "potential_monthly_savings": 81.73, "annualised_savings": 980.76 }
   ```
 
 ### 4.6 UI: Spend Audit page
-- [ ] **Headline cards:** monthly spend · # subscriptions · # breached · potential annual savings
-- [ ] **Bar/donut chart:** spend by category, or the top 10 vendors
-- [ ] **Subscription table:** vendor, monthly cost, cadence, next charge, and flag chips (🔴 Breached · 🟠 Price up · ⚪ Likely unused · 🔁 Overlaps with X)
-- [ ] Filter chips: *All · Breached · Price rises · Unused*
-- [ ] Row actions: **Mark unused**, **Draft cancellation**, **Draft data-deletion request** (wired up in Phase 5)
+- [x] **Headline cards:** monthly spend · # subscriptions · # breached · potential annual savings
+- [x] **Bar/donut chart:** top 10 vendors (plain Tailwind bars)
+- [x] **Subscription table:** vendor, monthly cost, cadence, next charge, and flag chips (🔴 Breached · 🟠 Price up · ⚪ Likely unused · 🔁 Overlaps with X)
+- [x] Filter chips: *All · Breached · Price rises · Unused*
+- [x] Row actions: **Mark unused** (the Used / Not used toggle) works; **Draft cancellation** and **Draft data-deletion request** are shown disabled ("soon") until Phase 5
 
 ### 4.7 Dashboard (home)
-- [ ] Combine both halves: Spend Audit headline cards + "Recent invoice checks" with verdict badges
-- [ ] A single **"Money-out risk"** summary line, e.g. *"2 risky vendors, 1 suspicious invoice, £981/yr potential savings"*
+- [x] Combine both halves: Spend Audit headline cards + "Recent invoice checks" with verdict badges
+- [x] A single **"Money-out risk"** summary line, e.g. *"2 risky vendors, 1 suspicious invoice, £981/yr potential savings"*
 
 ### 4.8 Tests
-- [ ] Subscription count, monthly total, and the price-rise, breached and unused lists match `expected.json`
+- [x] Subscription count, monthly total, and the price-rise, breached and unused lists match `expected.json`
 
 ## Deliverables
 - Spend Audit page and Dashboard with real numbers from the demo data
 
 ## Acceptance criteria
-- [ ] Headline numbers match the expected results for the demo statement
-- [ ] Both price rises and both breached vendors are flagged, with zero false breach flags
-- [ ] The page is understandable in 5 seconds: the headline number is obvious
+- [x] Headline numbers match the expected results for the demo statement
+- [x] Both price rises and both breached vendors are flagged, with zero false breach flags
+- [x] The page is understandable in 5 seconds: the headline number is obvious
 
 ## Risks
 - **Unused detection is weak without usage data.** Be honest in the UI ("likely unused, please confirm") and lean on the user toggle.

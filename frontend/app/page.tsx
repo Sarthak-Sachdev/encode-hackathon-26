@@ -1,13 +1,112 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { AuditCards } from "@/components/AuditCards";
 import { BackendStatus } from "@/components/BackendStatus";
+import { api, money, shortDate, wholePounds, type AuditSummary, type InvoiceRow, type Verdict } from "@/lib/api";
+
+const VERDICT: Record<Verdict, { label: string; tone: string }> = {
+  safe: { label: "Safe to pay", tone: "bg-emerald-100 text-emerald-800" },
+  caution: { label: "Caution", tone: "bg-amber-100 text-amber-800" },
+  high_risk: { label: "High risk", tone: "bg-red-100 text-red-800" },
+};
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export default function Dashboard() {
+  const [summary, setSummary] = useState<AuditSummary | null>(null);
+  const [invoices, setInvoices] = useState<InvoiceRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    Promise.all([api<AuditSummary>("/api/audit/summary"), api<InvoiceRow[]>("/api/invoices")])
+      .then(([s, i]) => {
+        setSummary(s);
+        setInvoices(i);
+      })
+      .catch((e) => setError(String(e.message ?? e)));
+  }, []);
+
+  const empty = summary?.subscription_count === 0 && invoices?.length === 0;
+  const suspicious = invoices?.filter((i) => i.verdict === "high_risk").length ?? 0;
+
   return (
     <div>
       <h1 className="text-2xl font-bold">Dashboard</h1>
-      <p className="mt-1 text-slate-600">
-        Upload a bank statement to see who your business pays, then check invoices before you pay them.
-      </p>
-      <div className="mt-6">
+      <p className="mt-1 text-slate-600">Every way money leaves the business: invoices you are asked to pay, and cards being billed.</p>
+
+      {error && <p className="mt-6 rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {!error && (!summary || !invoices) && <p className="mt-6 text-slate-500">Loading…</p>}
+
+      {summary && invoices && empty && (
+        <div className="mt-6 rounded-lg border border-dashed border-slate-300 p-8 text-slate-600">
+          Nothing here yet.{" "}
+          <Link href="/upload" className="font-medium text-emerald-700 hover:underline">
+            Upload a bank statement
+          </Link>{" "}
+          to see who your business pays, then check invoices before you pay them.
+        </div>
+      )}
+
+      {summary && invoices && !empty && (
+        <>
+          <div className="mt-6 rounded-lg bg-slate-900 px-5 py-4 text-white">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Money-out risk</p>
+            <p className="mt-1 text-xl font-semibold">
+              <span className={summary.breached_count ? "text-red-300" : ""}>{plural(summary.breached_count, "risky vendor")}</span>
+              {" · "}
+              <span className={suspicious ? "text-red-300" : ""}>{plural(suspicious, "suspicious invoice")}</span>
+              {" · "}
+              <span className="text-emerald-300">{wholePounds(summary.annualised_savings)}/yr potential savings</span>
+            </p>
+          </div>
+
+          <div className="mt-6">
+            <div className="mb-2 flex items-baseline justify-between">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Spend Audit</h2>
+              <Link href="/audit" className="text-sm font-medium text-emerald-700 hover:underline">
+                Open Spend Audit
+              </Link>
+            </div>
+            <AuditCards s={summary} />
+          </div>
+
+          <div className="mt-8">
+            <div className="mb-2 flex items-baseline justify-between">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Recent invoice checks</h2>
+              <Link href="/invoices" className="text-sm font-medium text-emerald-700 hover:underline">
+                Check an invoice
+              </Link>
+            </div>
+            {invoices.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-600">
+                No invoices checked yet. Drop an invoice and its email on Invoice Check before you pay it.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 text-sm">
+                {invoices.slice(0, 5).map((i) => (
+                  <li key={i.id} className="flex items-center gap-3 px-4 py-2">
+                    <span className="min-w-0 flex-1 truncate font-medium text-slate-900">
+                      {i.supplier_name ?? i.file_name}
+                      <span className="ml-2 font-normal text-slate-500">{i.invoice_number}</span>
+                    </span>
+                    <span className="tabular-nums text-slate-700">{i.amount != null ? money(i.amount) : "—"}</span>
+                    <span className="w-28 text-slate-500">{shortDate(i.uploaded_at)}</span>
+                    {i.verdict && (
+                      <span className={`w-24 rounded-full px-2 py-0.5 text-center text-xs font-medium ${VERDICT[i.verdict].tone}`}>
+                        {VERDICT[i.verdict].label}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
+
+      <div className="mt-8">
         <BackendStatus />
       </div>
     </div>

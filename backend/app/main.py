@@ -7,6 +7,8 @@ from pydantic import BaseModel
 from sqlalchemy import func
 from sqlmodel import Session, select
 
+from app.audit import subscriptions as spend
+from app.audit.unused import overlap_suggestions
 from app.config import REPO_ROOT, settings
 from app.db import engine, get_session, init_db, reset_db
 from app.ingest.csv_parser import StatementFormatError
@@ -155,6 +157,38 @@ def recheck_invoice(invoice_id: int, changes: dict = Body(...), session: Session
 def verify_invoice(invoice_id: int, session: Session = Depends(get_session)) -> dict:
     """The user confirmed the invoice with the supplier: remember its domain and bank account."""
     return invoices.verify(_invoice(invoice_id, session), session)
+
+
+@app.get("/api/audit/subscriptions")
+def audit_subscriptions(session: Session = Depends(get_session)) -> dict:
+    return spend.audit(session)
+
+
+@app.get("/api/audit/summary")
+def audit_summary(session: Session = Depends(get_session)) -> dict:
+    return spend.summary(spend.audit(session)["subscriptions"])
+
+
+class _UsedToggle(BaseModel):
+    used: bool | None  # None clears the user's choice: the "likely unused" rules decide again
+
+
+@app.patch("/api/audit/subscriptions/{payee_id}")
+def mark_used(payee_id: int, body: _UsedToggle, session: Session = Depends(get_session)) -> dict:
+    payee = session.get(Payee, payee_id)
+    if payee is None:
+        raise HTTPException(404, "No such payee.")
+    payee.user_marked_unused = None if body.used is None else not body.used
+    session.add(payee)
+    session.commit()
+    return {"payee_id": payee_id, "used": body.used}
+
+
+@app.get("/api/audit/overlaps")
+def audit_overlaps(session: Session = Depends(get_session)) -> dict:
+    """AI-suggested groups of overlapping tools (rule-based fallback). Suggestions, not verdicts."""
+    names = {s["name"] for s in spend.audit(session)["subscriptions"]}
+    return overlap_suggestions(names)
 
 
 @app.post("/api/demo/reset")

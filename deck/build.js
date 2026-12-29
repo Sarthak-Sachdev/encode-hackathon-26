@@ -16,7 +16,7 @@ const IMAGES = {
   problem: { file: A("sketch-problem.png"), ratio: 16 / 9, concept: false },
   architecture: { file: A("sketch-architecture.png"), ratio: 16 / 9, concept: false },
   invoiceCheck: { file: A("app-invoice-fraud.png"), ratio: 900 / 600, concept: false },
-  spendAudit: { file: A("sketch-spendAudit.png"), ratio: 16 / 9, concept: true },
+  spendAudit: { file: A("app-audit.png"), ratio: 1190 / 670, concept: false },
   gpam: { file: A("sketch-gpam.png"), ratio: 16 / 9, concept: false },
   payeeNotion: { file: A("app-payee-notion.png"), ratio: 1210 / 810, concept: false },
   pdfLegit: { file: A("pdf-legit_acme_ACME-2026-037.png"), ratio: 910 / 1287 },
@@ -194,15 +194,18 @@ pres.addSection({ title: "Key features" });
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Key features" });
   title(s, "Spend Audit: who has my card?");
   image(s, "spendAudit", { x: M, y: 1.35, w: 8.0, h: 4.5 });
+  text(s, "Live app: the same demo statement, audited. Unused tools are suggestions the owner confirms", { x: M, y: 5.95,
+    w: 8.0, h: 0.3, fontSize: 11, italic: true, color: C.accent6, objectName: "audit caption" });
   const finds = [
     ["Breached vendors", "matched against a breach list; replace the card and request data deletion", C.accent2],
-    ["Price rises", "flags any jump of 10%+ since the last few charges", C.accent3],
-    ["Unused and overlapping", "e.g. Dropbox when you already pay for Google Drive", C.accent6],
+    ["Price rises", "a new price 10%+ above the last 3 charges that has stuck: Adobe +40%, Slack +20%", C.accent3],
+    ["Likely unused", "Dropbox when Google Drive is already paid for, or a tool still billed after a £1 trial", C.accent6],
   ];
   finds.forEach(([h, b, col], i) => card(s, { x: 8.95, y: 1.45 + i * 1.55, w: 3.8, h: 1.4, head: h, body: b, color: col, headSize: 16, bodySize: 13 }));
   s.addNotes("[2:30–2:55] The same ledger audits the card: about £755 a month on 23 subscriptions in the demo company, " +
-    "2 breached vendors, 2 price rises (Adobe +40%, Slack +20%), and about £981 a year in tools nobody uses. " +
-    "One click drafts the cancellation or the GDPR deletion request.");
+    "2 breached vendors, 2 price rises (Adobe +40%, Slack +20%), and about £981 a year in tools that look unused: " +
+    "Zoom and Dropbox duplicate Google Workspace, and three tools are still billed after a £1 trial. The owner confirms each one. " +
+    "Next, one click drafts the cancellation or the GDPR deletion request.");
 }
 
 pres.addSection({ title: "Implementation" });
@@ -214,7 +217,7 @@ pres.addSection({ title: "Implementation" });
     ["Explainable", "Claude reads messy PDFs, emails and merchant names. Fixed rules give the verdict.", C.accent4],
     ["Private by design", "Account numbers are masked to the last 4 digits before storage and before any AI call.", C.accent1],
     ["Works offline", "Every AI step has a rule-based fallback, so the product and the demo never depend on the network.", C.accent3],
-    ["Tested", "59 automated tests against a deterministic demo dataset with known answers.", C.accent5],
+    ["Tested", "71 automated tests against a deterministic demo dataset with known answers.", C.accent5],
   ];
   cards.forEach(([h, b, col], i) => card(s, { x: 7.45, y: 1.35 + i * 1.3, w: 5.3, h: 1.18, head: h, body: b, color: col, headSize: 15, bodySize: 13 }));
   text(s, "Next.js + TypeScript + Tailwind · FastAPI + SQLite · Claude API (Anthropic SDK, structured outputs) · pdfplumber · rapidfuzz", {
@@ -222,7 +225,7 @@ pres.addSection({ title: "Implementation" });
   s.addNotes("[2:55–3:25] Next.js front end, FastAPI and SQLite behind it, and the Claude API with structured outputs. " +
     "The AI only extracts: invoice fields and merchant names. Eight deterministic rules decide, so every flag can be explained. " +
     "Account numbers are masked before anything reaches the AI, and every AI step has a fallback, so it runs offline. " +
-    "59 automated tests check it against ground truth.");
+    "71 automated tests check it against ground truth.");
 }
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation" });

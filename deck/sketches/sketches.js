@@ -36,30 +36,6 @@ const SKETCHES = {
     d.note(440, 730, 560, 140, "AI reads messy text + drafts emails.\nDeterministic rules decide the verdict.\nAccount numbers masked before AI.");
   },
 
-  // Concept wireframe for the Spend Audit page (Phase 4).
-  spendAudit(d) {
-    d.box(40, 30, 1520, 840, null, { fill: "white", rounded: false });
-    d.text(80, 80, "Spend Audit: who has my card?", { size: 48, bold: true });
-    d.text(1520, 80, "concept sketch: real screenshot after Phase 4", { size: 28, align: "right", color: "#868e96" });
-    const cards = [["£755", "a month on 23\nsubscriptions", "blue"], ["2", "vendors\nbreached", "red"],
-      ["2", "price\nrises", "amber"], ["£981", "a year\nto save", "green"]];
-    cards.forEach(([big, small, fill], i) => d.box(80 + i * 365, 130, 330, 190, big, { fill, size: 64, sub: small, subSize: 28 }));
-    const rows = [["PixelVault Stock", "£14.99", [["Breached", "red"]]],
-      ["Adobe Creative Cloud", "£79.97", [["Price up 40%", "amber"]]],
-      ["Slack", "£105.30", [["Price up 20%", "amber"]]],
-      ["Dropbox", "£16.58", [["Likely unused", "grey"], ["Overlaps Google Drive", "blue"]]],
-      ["Figma", "£45.00", []]];
-    d.line(80, 360, 1520, 360);
-    rows.forEach(([name, cost, chips], i) => {
-      const y = 400 + i * 90;
-      d.text(100, y, name, { size: 36, bold: true });
-      d.text(640, y, cost + " /mo", { size: 34 });
-      let x = 840;
-      chips.forEach(([c, f]) => { x += d.chip(x, y - 26, c, f) + 16; });
-      d.line(80, y + 45, 1520, y + 45, { color: "#ced4da", width: 1 });
-    });
-  },
-
   // How the project is built: the GPAM loop.
   gpam(d) {
     d.text(800, 60, "How it's built: the GPAM loop, every phase", { size: 52, bold: true, align: "center" });
