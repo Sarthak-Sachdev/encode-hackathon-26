@@ -1,28 +1,164 @@
-# PayeeGuard (working name)
+# PayeeGuard
 
-**Every pound leaving your business, checked.** PayeeGuard learns who a small business
-normally pays from its bank statement, then flags money going out that doesn't fit:
+**Every pound leaving your business, checked.**
 
-- **Invoice Check:** catches fraudulent invoices (changed bank details, look-alike domains,
-  urgency tactics) before you pay. This is business email compromise.
-- **Spend Audit:** "who has my card?" Every subscription billing the business, price rises,
-  breached vendors and likely-unused tools.
-- **Drafted actions:** one-click supplier-verification emails, cancellations and GDPR data-deletion requests.
+PayeeGuard reads a small business's bank statement, learns who the business normally pays,
+and then flags money going out that doesn't fit. It catches **fake invoices** before they are
+paid and finds **card billers you forgot about**, using one shared record of every payee: the
+*payee ledger*.
 
-Hackathon track: Open Innovation · Finance & FinTech · Cybersecurity & Privacy · AI & Automation.
+Built solo for the Encode hackathon, Open Innovation track (Finance & FinTech · Cybersecurity &
+Privacy · AI & Automation).
+
+![Invoice Check flags a fake invoice as high risk](deck/assets/app-invoice-fraud.png)
+
+## The problem
+
+A small business pays money out in two ways, and both leak.
+
+1. **Invoices paid by bank transfer.** Fraudsters send an invoice that looks like a real
+   supplier's, from a look-alike email address, with "new" bank details. This is business email
+   compromise (BEC): **$2.77 billion** in losses were reported to the FBI in 2024
+   ([FBI IC3 2024 Internet Crime Report](https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf)).
+   A small business has no fraud team to notice that the sort code changed.
+2. **Cards that vendors keep on file.** Subscriptions creep up in price, free trials quietly turn
+   into full price, tools nobody uses keep billing, and when one of those vendors is breached,
+   nobody remembers it has the card.
+
+**Who it's for:** owners and office managers of small businesses that pay invoices and
+subscriptions themselves, with no finance team or accounts-payable controls.
+
+## What it does: two features on one payee ledger
+
+Upload a bank statement CSV. PayeeGuard groups messy statement lines into one payee per business
+(`PAYPAL *NOTIONLABS`, `NOTION LABS INC SAN FRANCISCO` and `CARD 4421 NOTION.SO` all become
+Notion), and records for
+every payee how often it is paid, the usual amount, and the bank account and email domain it was
+paid at. Both features check new money against that ledger.
+
+![Payee ledger: three statement descriptions merged into one Notion payee](deck/assets/app-payee-notion.png)
+
+### 1. Invoice Check: "should I pay this?"
+
+Drop in an invoice PDF and the email it came with. PayeeGuard extracts the supplier, amount,
+invoice number, bank details and sender domain, matches the supplier to the ledger, and runs
+**8 explainable checks**:
+
+| Check | Severity |
+|---|---|
+| Bank details differ from previous payments to this supplier | High |
+| Sender domain imitates the supplier's real domain (look-alike) | High |
+| Sender domain doesn't match the supplier's known domain | Medium |
+| New payee asking for a large amount | Medium |
+| Amount far above what this supplier usually charges | Medium |
+| Urgent or pressuring wording ("URGENT", "new account", "do not call") | Medium |
+| Invoice already paid, already checked, or same amount within 30 days | Medium / Low |
+| Sent from a free webmail address | Low |
+
+The verdict is **Safe**, **Caution** or **High risk**, and every warning shows what the ledger
+expected ("Previously") next to what this invoice says ("This invoice"). If extraction gets a
+field wrong, you can correct it and re-run the checks.
+
+### 2. Spend Audit: "who has my card?"
+
+From the same ledger, PayeeGuard lists every subscription billing the business and flags:
+- **price rises** (a new price that has held, compared with the usual price before it);
+- **breached vendors**, from a breach list (a fictional local list for the demo; optionally live
+  [Have I Been Pwned](https://haveibeenpwned.com/) data);
+- **likely-unused tools**: a tool whose job is already covered by a suite you pay for, or one
+  still billed after a £1 trial. The owner confirms each with a Used / Not used toggle.
+
+![Spend Audit: monthly spend, breached vendors, price rises and potential savings](deck/assets/app-audit.png)
+
+### Next: drafted actions (not built yet)
+
+One-click drafted emails: verify an invoice with the supplier on a number you already have,
+cancel a subscription, and a GDPR data-deletion request to a breached vendor. The buttons are in
+the app but disabled ("coming soon"). This is the next build phase.
+
+## The demo, in numbers
+
+All demo data is **fictional** and generated deterministically by
+[`sample-data/generate.py`](sample-data/generate.py): six months (1 Jul – 28 Dec 2026, 265
+transactions) for a made-up design agency, **Northwind Studio Ltd**. The correct answers are in
+[`sample-data/expected.json`](sample-data/expected.json), and the tests check the app against
+them.
+
+**Invoice Check**, 6 invoices:
+
+| Invoice | Amount | Verdict | Why |
+|---|---|---|---|
+| Acme Print Ltd ACME-2026-037 | £1,196.40 | Safe | |
+| Harbour Office Supplies HOS-11873 | £185.88 | Safe | |
+| Kestrel IT Support KIT-2026-013 | £450.00 | Safe | |
+| **"Acme Print Ltd" ACME-2026-038** | **£1,330.80** | **High risk** | Bank details changed (paid 6 times before to 20-45-77, now 04-00-75); `acme-prints.co.uk` imitates `acme.co.uk`; urgent wording |
+| Global Domain Services GDS-77120 | £1,450.00 | Caution | New payee, large amount; urgent wording |
+| Lumen Photography LP-096 | £2,376.00 | Caution | Far above this supplier's usual amount |
+
+**Spend Audit:**
+- **23 subscriptions**, **£754.77 a month** (utilities such as broadband and gas are listed
+  separately, not counted as subscriptions).
+- **2 price rises:** Adobe Creative Cloud £56.98 → £79.97 (+40%, October); Slack £87.75 → £105.30
+  (+20%, November).
+- **2 breached vendors** (fictional breaches): PixelVault Stock, CloudNest Backup.
+- **5 likely-unused tools**, £81.73 a month, **about £981 a year**: Zoom and Dropbox duplicate
+  Google Workspace (Meet, Drive); Loom, Grammarly and Typeform are still billed after a £1 trial.
+
+## How it works
+
+![Architecture sketch](deck/assets/sketch-architecture.png)
+
+_Concept sketch of the data flow. The "Drafted emails" box is the next phase, not built yet._
+
+- **The AI extracts; rules decide.** Claude reads invoice fields and cleans up merchant names.
+  Every risk verdict comes from deterministic rules in
+  [`backend/app/invoice/risk_rules.py`](backend/app/invoice/risk_rules.py), so each flag has a
+  plain-English reason and the same
+  invoice fields always give the same verdict. Scoring: any High flag
+  → High risk; otherwise Medium = 40 points, Low = 15, and 40 or more → Caution.
+- **Private by default.** Account numbers are masked to their last 4 digits when the statement
+  is parsed, and invoice text is masked before any AI call. The bank details the checks compare come
+  from local parsing, never from the model.
+- **Works without AI.** Every AI call has a rule-based fallback (regex extraction, a merchant
+  directory plus fuzzy matching). `make demo-offline` runs the whole app with no API key and
+  gives the expected verdict for all 6 demo invoices.
+- **Cheap to run.** Upper estimate under $0.05 of AI per invoice and about $1 a month for a
+  typical small business (20 invoices + 1 statement), at published Claude Opus 5.6 prices
+  ($4 / $20 per million input / output tokens). Live usage has not been measured yet.
 
 ## Quick start
 
+Requirements: Python 3.11+, Node.js 20+, `make` (macOS / Linux / WSL; Windows steps in
+[docs/DEMO_RECORDING.md](docs/DEMO_RECORDING.md#windows-without-wsl)).
+
 ```bash
-make setup                 # Python venv + npm install + .env
-ant auth login             # or set ANTHROPIC_API_KEY in .env, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-make dev                   # backend http://localhost:8000/docs · frontend http://localhost:3000
+git clone https://github.com/Sarthak-Sachdev/encode-hackathon-26.git
+cd encode-hackathon-26
+make setup          # Python venv + npm install + .env
+make demo-offline   # no API key needed: rule-based fallbacks
 ```
 
-No API key? `make demo-offline` runs every AI step on its rule-based fallback.
+Open http://localhost:3000, go to **Upload** and click **Load the Northwind Studio demo statement**, then try Invoice
+Check with the files in `sample-data/invoices/` and `sample-data/emails/`.
 
-Requirements: Python 3.11+, Node.js 20+, `make` (macOS/Linux/WSL; Windows steps in
-[docs/DEMO_RECORDING.md](docs/DEMO_RECORDING.md#windows-without-wsl)).
+With AI: put `ANTHROPIC_API_KEY` in `.env` (or run `ant auth login`), then `make check-llm` to
+check every AI step live and `make demo` (or `make dev`) to run the app. API docs:
+http://localhost:8000/docs.
+
+```bash
+make test    # 76 backend tests + frontend lint
+make data    # regenerate the fictional demo data (byte-identical)
+```
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
+| Backend | Python, FastAPI, SQLModel on SQLite |
+| AI | Claude API (official `anthropic` SDK, structured outputs), model `claude-opus-5-6` by default |
+| Parsing and matching | pandas (CSV), pdfplumber (PDF), rapidfuzz (fuzzy names and look-alike domains) |
+| Tests | pytest, checked against `sample-data/expected.json`; Playwright for deck screenshots |
 
 ## Status
 
@@ -30,36 +166,39 @@ Requirements: Python 3.11+, Node.js 20+, `make` (macOS/Linux/WSL; Windows steps 
 |---|---|---|
 | 0 | Setup: backend + frontend skeleton, AI wrapper with fallback | ✅ done |
 | 1 | Fictional demo data: statement, invoices, emails, ground truth | ✅ done |
-| 2 | Payee ledger | next |
-| 3 | Invoice Check | |
-| 4 | Spend Audit | |
-| 5 | Drafted actions | |
-| 6 | Polish + **demo video** ([how to record](docs/DEMO_RECORDING.md)) | |
+| 2 | Payee ledger: statement upload, merchant clean-up, recurring charges | ✅ done |
+| 3 | Invoice Check: field extraction + 8 explainable fraud checks | ✅ done |
+| 4 | Spend Audit: subscriptions, price rises, breaches, unused tools | ✅ done |
+| 5 | Drafted actions: verification, cancellation, GDPR deletion emails | next |
+| 6 | Polish + demo video ([how to record](docs/DEMO_RECORDING.md)) | to do |
 
 The full plan is in [planning/](planning/README.md).
+
+## Honest limits
+
+- **Demo data only so far.** It has been tested on one fictional business's statement and six
+  fictional invoices, not on real customers' data.
+- **Statement format:** one CSV layout (UK-style sort code and account number). Other banks'
+  exports need a column mapping that isn't built yet. No direct bank connection (Open Banking).
+- **Live AI path:** every feature was verified in offline mode, and the AI calls with mocks;
+  `make check-llm` runs each AI step for real and needs your own API key.
+- **Breach data:** the demo uses a fictional local breach list. The live Have I Been Pwned
+  option (`BREACH_SOURCE=hibp`) is off by default.
+- **"Likely unused" is a suggestion:** a statement can't show whether anyone logs in, so the
+  owner confirms each tool.
+- **Single user, local:** no login or multi-company support; data lives in a local SQLite file.
+- Drafted emails (Phase 5) aren't built yet.
 
 ## Repo layout
 
 ```
-planning/      phase-by-phase MVP plan
+planning/      phase-by-phase MVP plan (source of truth for scope)
 backend/       FastAPI + SQLite + Claude API (Python)
 frontend/      Next.js + TypeScript + Tailwind
 sample-data/   generate.py and the generated demo files (all fictional)
-docs/          DEMO_RECORDING.md
+docs/          DEMO_RECORDING.md, PROJECT_DESCRIPTION.md
 deck/          evaluator deck: PayeeGuard.pptx, rebuilt every phase (make deck)
-CLAUDE.md      how AI coding agents work in this repo (the GPAM stack)
+CLAUDE.md      how AI coding agents work in this repo
 ```
 
-## Demo data
-
-`make data` regenerates everything in `sample-data/` deterministically: six months of
-transactions for the fictional **Northwind Studio Ltd** (23 subscriptions, 5 suppliers),
-three legitimate invoices, a look-alike-domain fraud invoice from "Acme Print Ltd", a fake
-domain-renewal notice, and an unusually large invoice. `expected.json` holds the correct
-answers and the tests check against it. All companies, people and bank details are made up.
-
-## Tests
-
-```bash
-make test
-```
+All companies, people, bank details and breaches in the demo data are made up.
