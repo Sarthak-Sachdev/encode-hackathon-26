@@ -56,7 +56,7 @@ demo-offline:
 	LLM_DISABLED=1 $(MAKE) --no-print-directory demo
 
 check-llm:
-	cd backend && .venv/bin/python -c "from fastapi.testclient import TestClient; from app.main import app; print(TestClient(app).get('/api/health/llm').json())"
+	cd backend && .venv/bin/python -m app.check_ai
 
 # Evaluator deck: real screenshots of the app + Excalidraw-style sketches -> deck/PayeeGuard.pptx
 graph: ## Rebuild the code graph in graphify-out/ (local, no AI calls; run after every phase)

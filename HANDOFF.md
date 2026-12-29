@@ -24,7 +24,7 @@ Still to do before the deadline, in order: project description (mandatory; READM
 | Area | State |
 |---|---|
 | `planning/` | Phases 0–7 with tasks, acceptance criteria, risks. Phase 0 and 1 boxes ticked (a few honest leftovers unticked). |
-| `backend/` | FastAPI + SQLModel. Tables for every model in `planning/01-architecture.md`. `app/llm/client.py`: `complete_json` / `complete_text` with mandatory fallback; `LLM_DISABLED=1` forces fallbacks. Endpoints: `/api/health`, `/api/health/llm`, `POST /api/statements`, `GET /api/payees` (`?category=&recurring=`), `GET /api/payees/{id}`, `POST /api/demo/reset` (wipes and loads the demo statement; `?load=false` only wipes), `POST /api/invoices` (PDF + optional `email_file` .eml or `email_text`), `GET /api/invoices`, `GET /api/invoices/{id}`, `POST /api/invoices/{id}/recheck` (corrected fields), `POST /api/invoices/{id}/verify`. 71 pytest tests pass. Spend Audit endpoints: see Phase 4 below. |
+| `backend/` | FastAPI + SQLModel. Tables for every model in `planning/01-architecture.md`. `app/llm/client.py`: `complete_json` / `complete_text` with mandatory fallback; `LLM_DISABLED=1` forces fallbacks. Endpoints: `/api/health`, `/api/health/llm`, `POST /api/statements`, `GET /api/payees` (`?category=&recurring=`), `GET /api/payees/{id}`, `POST /api/demo/reset` (wipes and loads the demo statement; `?load=false` only wipes), `POST /api/invoices` (PDF + optional `email_file` .eml or `email_text`), `GET /api/invoices`, `GET /api/invoices/{id}`, `POST /api/invoices/{id}/recheck` (corrected fields), `POST /api/invoices/{id}/verify`. 76 pytest tests pass. Spend Audit endpoints: see Phase 4 below. |
 | Invoice Check (Phase 3) | `invoice/extractor.py` (pdfplumber text, email parsing, regex fields; AI extraction on masked text, regex fills gaps and supplies bank details) → `invoice/service.py` (supplier match: known domain, else name ratio ≥ 85) → `invoice/risk_rules.py` (8 pure rules over a `Context`) → `invoice/verdict.py`. All 6 demo invoices give the expected verdict and rule IDs. |
 | Ledger (Phase 2) | `ingest/csv_parser.py` + `pii_mask.py` (accounts masked to last 4 on parse) → `ingest/statement.py` (dedupe on date+amount+description) → `ledger/payee_builder.py` rebuilds every payee from all transactions on each upload. Naming: `ledger/directory.py` (seed directory) → `merchant_cache` → clean-up + rapidfuzz → one batched AI call (`ledger/normaliser.py`). Transfers group by sort code + last 4; supplier names/domains from `sample-data/suppliers.json`. `ledger/recurring.py`: weekly/monthly/annual, CV < 20% (utilities exempt). |
 | `frontend/` | Next.js 16 + Tailwind (no shadcn: its registry is blocked here). Sidebar shell; Dashboard shows backend/AI status; `/upload` (drag-and-drop + summary toast + "Load demo statement"); `/payees` (filters, table, detail drawer with merged raw descriptions). `/invoices` (drop the PDF and .eml together or paste the email, verdict banner, flags with Previously/This invoice evidence, editable fields + re-run, Mark as verified, history). `/audit` Spend Audit and a real Dashboard (Phase 4). `devIndicators: false` hides the dev badge. |
@@ -52,11 +52,21 @@ Still to do before the deadline, in order: project description (mandatory; READM
   - Forgotten trial: a £1 trial charge, then full price. `generate.py` now makes July a £1 trial for Loom, Grammarly and Typeform (`after_trial` in expected.json), so it's still 265 rows.
   - `recurring.skip_trials` ignores charges of £1 or less next to full-price ones.
 - UI: `/audit` (cards, needs-attention list, top-10 bars, filter chips, flag chips, toggle, utilities, overlap panel). "Draft cancellation" and "Draft data-deletion request" are disabled ("soon") until Phase 5. Dashboard: money-out risk line, the same cards, recent invoice checks.
-- Verified: 71 pytest tests; Playwright end-to-end, 22 checks (script kept out of the repo; it ran from `deck/` for its playwright); `make demo` and `make demo-offline` smoke-tested.
-- Not done: HaveIBeenPwned lookup (stretch). The live AI overlap call has never run (no key here, mock-tested only).
+- Verified: 76 pytest tests; Playwright end-to-end, 22 checks (script kept out of the repo; it ran from `deck/` for its playwright); `make demo` and `make demo-offline` smoke-tested.
+- **HaveIBeenPwned (stretch, done):** `BREACH_SOURCE=hibp` adds verified breaches from the last 2 years to the local list. It falls back to the local list, with a logged reason, on any failure. Off by default: live it also flags Vimeo (real breach, 2026-04-28), so the demo would show 3 breached instead of 2. haveibeenpwned.com was added to the user's Default environment allowlist on 2026-12-29 for this test.
+- **Live AI check:** `make check-llm` (`backend/app/check_ai.py`) runs the ping, invoice extraction, the merchant-name batch and the overlap suggestion for real, prints `live AI` or `FALLBACK` per step, and exits 1 if any step fell back. It can't pass in a cloud session: a Claude API key can't be saved as a network secret for api.anthropic.com. **The user must run it on their own machine** with `ANTHROPIC_API_KEY` in `.env` (or `ant auth login`).
 
 ## Next (ask the user before starting each)
-1. Project description (mandatory submission; README-style, also for the submission form).
+1. Project description (mandatory submission; README-style, also for the submission form). Plan:
+   - Rewrite `README.md` as the project description evaluators read from the GitHub link:
+     - problem and who it's for;
+     - the two features on one payee ledger, with real screenshots (`deck/assets/app-*.png`);
+     - how it works ("AI extracts, rules decide", PII masking, offline fallback);
+     - demo numbers from `expected.json`, quick start, tech stack, honest limits;
+     - fix the stale Status table, which still says Phase 2 is next.
+   - Also write `docs/PROJECT_DESCRIPTION.md`: short, plain-text paragraphs to paste into the submission form. Ask the user for the form's field names and length limits, or write a ~150-word and a ~500-word version.
+   - Every number must come from the demo data or a cited source (the deck rules). Mark what isn't built yet (Phase 5 drafted emails) as "next", not as done.
+   - Check that the README renders on GitHub (relative image links). Update the deck only if the wording changes.
 2. Phase 5: drafted emails (verification, cancellation, GDPR deletion). Wire up the disabled buttons on `/audit` and Invoice Check.
 3. Polish (Phase 6). Optionally add a dashboard screenshot to the deck.
 
@@ -78,5 +88,5 @@ Still to do before the deadline, in order: project description (mandatory; READM
 - Confirm the P/A/M packs of the GPAM stack.
 - Slide 8 (operating costs) means **running costs** of the product: the user confirmed this. Its AI costs are upper estimates from Anthropic's published prices ($4 / $20 per MTok for Claude Opus 5.6); the user may send measured figures later: swap them into the `rows` table in `deck/build.js`.
 - Settled, no need to raise again: the **$2.77B** FBI IC3 2024 figure was confirmed via secondary sources (Abnormal Security, Fox Business); ic3.gov is blocked from the sandbox.
-- Run `make check-llm` on their machine once to prove the live AI path.
+- Run `make check-llm` on their machine once to prove the live AI path: every line should say `live AI` (the script now covers every AI step).
 - Phase 0 leftovers: fresh-clone timing on a second machine; `docker-compose` (optional, not done).

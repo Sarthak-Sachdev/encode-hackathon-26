@@ -25,5 +25,9 @@ class Settings(BaseSettings):
     # Invoice Check: a new supplier's first invoice above this is flagged (NEW_PAYEE_HIGH_VALUE).
     new_payee_threshold: float = 1000.0
 
+    # Spend Audit breach list: "local" (backend/app/data/breaches.json, fictional, the demo default)
+    # or "hibp" (the local list plus recent verified breaches from haveibeenpwned.com).
+    breach_source: str = "local"
+
 
 settings = Settings()
