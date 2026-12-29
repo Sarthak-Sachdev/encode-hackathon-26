@@ -73,7 +73,7 @@ export default function PayeesPage() {
           </Link>
         }
       >
-        {payees.length} payees · {recurring} recurring charges · from {shortDate(from)} to {shortDate(to)}
+        {payees.length} payees, {recurring} of them recurring charges, from {shortDate(from)} to {shortDate(to)}.
       </PageHeader>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
