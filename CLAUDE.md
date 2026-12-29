@@ -45,7 +45,7 @@ point, the slash commands are a convenience.
 1. **Plan:** read the phase doc → grill it (M) → `/plan-eng-review` (G).
 2. **Build:** failing test first (M) → simplest surgical code (A) → run it and show evidence (P).
 3. **Review:** `/review` (G) + self-review against the phase's acceptance criteria (P).
-4. **Ship:** tick the boxes in the phase doc, commit, push.
+4. **Ship:** tick the boxes in the phase doc, update the evaluator deck (below), commit, push.
 
 ## Repo layout
 
@@ -55,6 +55,7 @@ backend/       FastAPI + SQLModel (SQLite) + Claude API         → app/main.py
 frontend/      Next.js 16 (App Router) + TypeScript + Tailwind    → app/
 sample-data/   generate.py → fictional statement CSV, invoice PDFs, emails, expected.json
 docs/          DEMO_RECORDING.md: how to record the final demo video
+deck/          evaluator pitch deck (PayeeGuard.pptx), rebuilt every phase
 ```
 
 ## Commands
@@ -67,6 +68,7 @@ make data          # regenerate sample-data/ (deterministic)
 make demo          # clean DB, then run the app (for recording)
 make demo-offline  # same with LLM_DISABLED=1
 make check-llm     # one live AI call to check credentials
+make deck          # rebuild deck/PayeeGuard.pptx: screenshots + sketches + slides
 ```
 
 ## Rules for this codebase
@@ -79,3 +81,13 @@ make check-llm     # one live AI call to check credentials
 - **Demo data is fictional and deterministic.** Change it only in `sample-data/generate.py`, rerun `make data`, and keep `expected.json` and the tests in step. Never put real people, real account numbers, or false claims about real companies in it.
 - **Protect the demo.** Anything that could break the recorded demo (see `docs/DEMO_RECORDING.md`) must be tested with both `make demo` and `make demo-offline`.
 - Secrets live in `.env` only, never committed.
+
+## The evaluator deck (update every phase)
+
+The developer is a **solo team**; the deck in `deck/` is what the hackathon evaluators see.
+At the end of every phase (see `deck/README.md`):
+- update `deck/status.json`, add the phase's new screens to `deck/capture.mjs`;
+- replace concept sketches with **real screenshots** as soon as the feature works; keep an
+  Excalidraw-style sketch (`deck/sketches/sketches.js`) only for what can't be shown yet, captioned as a concept;
+- `make deck`, visually check every slide, commit `deck/PayeeGuard.pptx`.
+- Every number on a slide must come from the real demo data or a cited source.

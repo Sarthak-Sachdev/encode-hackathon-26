@@ -1,0 +1,12 @@
+{
+  "_note": "Update at the end of every phase, then run `make deck`. status: done | next | todo",
+  "phases": [
+    { "n": 0, "name": "Setup", "status": "done", "detail": "API, web app shell, AI wrapper with offline fallback" },
+    { "n": 1, "name": "Demo data", "status": "done", "detail": "Fictional statement, 6 invoices, emails, ground truth" },
+    { "n": 2, "name": "Payee ledger", "status": "next", "detail": "Statement upload, merchant clean-up, recurring charges" },
+    { "n": 3, "name": "Invoice Check", "status": "todo", "detail": "Field extraction + 8 explainable fraud rules" },
+    { "n": 4, "name": "Spend Audit", "status": "todo", "detail": "Subscriptions, price rises, breaches, unused tools" },
+    { "n": 5, "name": "Actions", "status": "todo", "detail": "Drafted verification, cancellation, GDPR emails" },
+    { "n": 6, "name": "Polish + demo", "status": "todo", "detail": "UI polish, demo video, final deck" }
+  ]
+}

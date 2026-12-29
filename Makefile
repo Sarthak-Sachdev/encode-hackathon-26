@@ -7,7 +7,7 @@ VPY      := $(VENV)/bin/python
 BACKEND_PORT  ?= 8000
 FRONTEND_PORT ?= 3000
 
-.PHONY: help setup data dev backend frontend test lint demo demo-offline check-llm clean
+.PHONY: help setup data dev backend frontend test lint demo demo-offline check-llm deck clean
 
 help:
 	@echo "make setup        install backend + frontend dependencies, create .env"
@@ -17,6 +17,7 @@ help:
 	@echo "make demo         reset the database to a clean demo state, then run the app"
 	@echo "make demo-offline same as demo, with every AI step on its non-AI fallback"
 	@echo "make check-llm    one live AI round trip, to check your key before recording"
+	@echo "make deck         rebuild deck/PayeeGuard.pptx (fresh screenshots + sketches)"
 
 setup:
 	@test -f .env || cp .env.example .env
@@ -56,6 +57,13 @@ demo-offline:
 
 check-llm:
 	cd backend && .venv/bin/python -c "from fastapi.testclient import TestClient; from app.main import app; print(TestClient(app).get('/api/health/llm').json())"
+
+# Evaluator deck: real screenshots of the app + Excalidraw-style sketches -> deck/PayeeGuard.pptx
+deck:
+	cd deck && npm install --silent
+	cd deck && node capture.mjs
+	cd deck && node sketches/render.mjs
+	cd deck && node build.js
 
 clean:
 	rm -f backend/payeeguard.db backend/test.db

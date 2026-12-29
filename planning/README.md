@@ -61,7 +61,11 @@ Phase 7  Stretch (optional)
 1. Phase 2 (ledger) → 2. Phase 3 (invoice check) → 3. Phase 6 demo prep → 4. Phase 4 → 5. Phase 5.
 The invoice fraud catch is the single most important demo moment; protect it.
 
-## Suggested team split (4 people)
+## Team
+
+**Solo build.** One person owns every role below; the order in "Build order if time gets tight" matters more than the split. At the end of every phase, rebuild the evaluator deck (`make deck`, see `deck/README.md`).
+
+### Original team split (for reference, if others join)
 
 | Role | Owns |
 |---|---|

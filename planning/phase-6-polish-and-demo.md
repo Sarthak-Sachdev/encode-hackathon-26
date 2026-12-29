@@ -44,9 +44,9 @@
 |---|---|---|
 | 0:00 | Title slide | Hook + problem (30 s) |
 | 0:30 | Upload the 6-month statement | "Here's Northwind Studio's real-world-messy bank export." |
-| 0:45 | Dashboard / Spend Audit fills in | "£412 a month across 23 subscriptions. 2 vendors were breached, 2 raised prices, 5 look unused. £1,157 a year back." |
+| 0:45 | Dashboard / Spend Audit fills in | "£755 a month across 23 subscriptions. 2 vendors were breached, 2 raised prices, 5 look unused: about £980 a year back." |
 | 1:05 | Click a breached vendor → **Draft GDPR deletion** | "One click, and the request to delete our data is ready." |
-| 1:20 | Payees → Acme Print Ltd | "We've paid Acme 14 times, always to the same account." |
+| 1:20 | Payees → Acme Print Ltd | "We've paid Acme every month for six months, always to the same account." |
 | 1:30 | Invoice Check → upload a **legit** Acme invoice | Green: "Matches history." |
 | 1:45 | Upload **fraud invoice A** + paste its email | Red. Read the 3 flags: changed bank details, look-alike domain, urgency. Show "Previously vs this invoice". |
 | 2:15 | Click **Verify with supplier** | "It emails the *real* Acme address from our history, never the fraudster's, and tells you to call before paying." |

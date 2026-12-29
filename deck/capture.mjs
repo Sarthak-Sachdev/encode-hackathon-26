@@ -1,0 +1,72 @@
+// Captures real screenshots of the running app into deck/assets/.
+// Starts the backend and frontend itself (fallback AI mode, fresh demo DB) and stops them after.
+// Add a new entry to SHOTS whenever a phase ships a screen worth showing.
+import { chromium } from "playwright";
+import { spawn, execFileSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { rmSync } from "node:fs";
+
+const deck = dirname(fileURLToPath(import.meta.url));
+const repo = join(deck, "..");
+const assets = join(deck, "assets");
+const BACKEND = "http://localhost:8010";
+const FRONTEND = "http://localhost:3010";
+
+// name -> { path, prepare(page)?, fullPage? }
+const SHOTS = {
+  dashboard: { path: "/", clip: { x: 0, y: 0, width: 1000, height: 330 } },
+  payees: { path: "/payees" },
+  invoices: { path: "/invoices" },
+};
+
+const procs = [];
+function start(cmd, args, cwd, env = {}) {
+  const p = spawn(cmd, args, { cwd, env: { ...process.env, ...env }, stdio: "ignore", detached: true });
+  procs.push(p);
+}
+function stopAll() {
+  for (const p of procs) { try { process.kill(-p.pid, "SIGTERM"); } catch {} }
+}
+async function waitFor(url, ms = 90000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    try { if ((await fetch(url)).ok) return; } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`timed out waiting for ${url}`);
+}
+
+const dbPath = join(deck, "capture.db");
+rmSync(dbPath, { force: true });
+start(join(repo, "backend/.venv/bin/uvicorn"), ["app.main:app", "--port", "8010"], join(repo, "backend"),
+  { LLM_DISABLED: "1", DATABASE_URL: `sqlite:///${dbPath}`, FRONTEND_ORIGIN: FRONTEND });
+start("npm", ["run", "dev", "--", "--port", "3010"], join(repo, "frontend"),
+  { NEXT_PUBLIC_API_URL: BACKEND });
+
+try {
+  await waitFor(`${BACKEND}/api/health`);
+  await waitFor(FRONTEND);
+  let browser;
+  try { browser = await chromium.launch(); }
+  catch { browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" }); }
+  const page = await browser.newPage({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 2 });
+  for (const [name, shot] of Object.entries(SHOTS)) {
+    await page.goto(FRONTEND + shot.path, { waitUntil: "networkidle" });
+    if (shot.prepare) await shot.prepare(page);
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: join(assets, `app-${name}.png`), fullPage: !!shot.fullPage, clip: shot.clip });
+    console.log("screenshot", name);
+  }
+  await browser.close();
+
+  // Real demo documents, rendered from the generated PDFs.
+  for (const f of ["legit_acme_ACME-2026-037", "fraud_acme_ACME-2026-038"]) {
+    execFileSync("pdftoppm", ["-png", "-r", "110", "-singlefile",
+      join(repo, "sample-data/invoices", `${f}.pdf`), join(assets, `pdf-${f}`)]);
+    console.log("pdf", f);
+  }
+} finally {
+  stopAll();
+  rmSync(dbPath, { force: true });
+}

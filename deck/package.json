@@ -1,0 +1,19 @@
+{
+  "name": "deck",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/caveat": "^6.0.1",
+    "@fontsource/kalam": "^6.0.0",
+    "playwright": "^1.63.0",
+    "pptxgenjs": "^4.0.1",
+    "roughjs": "^4.6.6"
+  }
+}
