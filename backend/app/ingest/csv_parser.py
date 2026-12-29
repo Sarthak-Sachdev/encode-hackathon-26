@@ -82,7 +82,15 @@ def _find_columns(headers: list[str]) -> dict[str, str]:
     return found
 
 
+# Files people pick by mistake: spreadsheets (zip), PDFs, images. Text CSVs never hold a NUL byte.
+_BINARY_PREFIXES = (b"PK\x03\x04", b"%PDF", b"\x89PNG", b"\xff\xd8\xff", b"GIF8", b"\xd0\xcf\x11\xe0")
+
+
 def parse_csv(data: bytes) -> ParseResult:
+    if data.startswith(_BINARY_PREFIXES) or b"\x00" in data[:4096]:
+        raise StatementFormatError(
+            "that file isn't a CSV (it looks like a spreadsheet, PDF or image). Export the statement from your bank as CSV."
+        )
     try:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -126,4 +134,8 @@ def parse_csv(data: bytes) -> ParseResult:
                 account_masked=mask_account(get("account")),
             )
         )
+    if not result.rows:
+        first = result.skipped[0] if result.skipped else None
+        why = f" (line {first['line']}: {first['reason']})" if first else ""
+        raise StatementFormatError(f"it has no transactions{why}.")
     return result

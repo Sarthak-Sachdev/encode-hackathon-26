@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { spawn, execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { rmSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 
 const deck = dirname(fileURLToPath(import.meta.url));
 const repo = join(deck, "..");
@@ -23,34 +23,68 @@ const SHOTS = {
       const r = await fetch(`${BACKEND}/api/demo/reset`, { method: "POST" });
       if (!r.ok) throw new Error(`demo reset failed: ${r.status}`);
       await page.reload({ waitUntil: "networkidle" });
-      await page.click("td:text-is('Notion')");
+      await page.getByRole("button", { name: "Notion", exact: true }).click();
       await page.waitForSelector("text=Merged from");
       await page.evaluate(() => window.scrollTo(0, 0));
     },
-    clip: { x: 230, y: 0, width: 1210, height: 810 },
+    clip: { x: 0, y: 0, width: 1440, height: 810 },
   },
   // Headline cards, what needs attention and the top vendors (demo data from the shot above).
   audit: {
     path: "/audit",
     prepare: (page) => page.waitForSelector("text=Needs attention"),
-    clip: { x: 240, y: 20, width: 1190, height: 670 },
+    clip: { x: 100, y: 64, width: 1240, height: 700 },
   },
   "invoice-fraud": {
     path: "/invoices",
     prepare: (page) => checkInvoice(page, "fraud_acme_ACME-2026-038"),
     fullPage: true,
-    clip: { x: 240, y: 300, width: 900, height: 600 },
+    clip: { x: 100, y: 180, width: 1240, height: 720 },
   },
-  // Phase 5: the drafted verification email for the fake invoice. Keep it last: it makes the window taller.
+  // Phase 5: the drafted verification email for the fake invoice. It makes the window taller, so only the dashboard follows it.
   "actions-verify": {
     path: "/invoices",
     prepare: async (page) => {
-      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.setViewportSize({ width: 1440, height: 1000 }); // tall enough for the whole dialog
       await checkInvoice(page, "fraud_acme_ACME-2026-038");
       await page.click("button:text-is('Verify with supplier')");
       await page.getByRole("dialog").getByText("Checklist").waitFor();
     },
-    clip: { x: 336, y: 24, width: 768, height: 836 },
+    clip: { x: 264, y: 8, width: 912, height: 984 },
+  },
+  // Phase 6: the Dashboard after a demo run (for the README). Rebuilds its own data through the API,
+  // so the earlier shots' repeated checks don't show: one genuine and one fake invoice, two drafts.
+  dashboard: {
+    path: "/",
+    prepare: async (page) => {
+      const post = async (path, init) => {
+        const r = await fetch(BACKEND + path, { method: "POST", ...init });
+        if (!r.ok) throw new Error(`${path} failed: ${r.status}`);
+        return r.json();
+      };
+      await post("/api/demo/reset");
+      let fraudId;
+      for (const name of ["legit_acme_ACME-2026-037", "fraud_acme_ACME-2026-038"]) {
+        const body = new FormData();
+        body.append("invoice", new Blob([readFileSync(join(repo, "sample-data/invoices", `${name}.pdf`))]), `${name}.pdf`);
+        body.append("email_file", new Blob([readFileSync(join(repo, "sample-data/emails", `${name}.eml`))]), `${name}.eml`);
+        fraudId = (await post("/api/invoices", { body })).invoice.id;
+      }
+      const json = (o) => ({ headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) });
+      const payees = await (await fetch(`${BACKEND}/api/payees`)).json();
+      const pixel = payees.find((p) => p.canonical_name === "PixelVault Stock");
+      await post("/api/actions/draft", json({ type: "gdpr_delete", payee_id: pixel.id }));
+      await post("/api/actions/draft", json({ type: "verify_supplier", invoice_id: fraudId }));
+      await page.reload({ waitUntil: "networkidle" });
+      await page.waitForSelector("text=Drafted actions");
+    },
+    clip: { x: 100, y: 0, width: 1240, height: 900 },
+  },
+  // Redesign: the /welcome landing page's first screen (for the README). Needs no data.
+  welcome: {
+    path: "/welcome",
+    prepare: (page) => page.setViewportSize({ width: 1440, height: 810 }),
+    clip: { x: 0, y: 0, width: 1440, height: 640 },
   },
 };
 

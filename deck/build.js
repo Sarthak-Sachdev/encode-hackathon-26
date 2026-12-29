@@ -9,19 +9,25 @@ const { applyTheme } = require(process.env.PPTX_SKILL_DIR
   : "./apply_theme.js");
 
 const A = (f) => path.join(__dirname, "assets", f);
+// Width / height of a PNG, read from its header, so a re-cropped screenshot never gets stretched.
+const pngRatio = (file) => {
+  const b = fs.readFileSync(file);
+  return b.readUInt32BE(16) / b.readUInt32BE(20);
+};
+const shot = (f, extra = {}) => ({ file: A(f), ratio: pngRatio(A(f)), ...extra });
 const status = JSON.parse(fs.readFileSync(path.join(__dirname, "status.json"), "utf8"));
 
 // Swap these to real screenshots as phases ship (e.g. spendAudit: A("app-audit.png")).
 const IMAGES = {
-  problem: { file: A("sketch-problem.png"), ratio: 16 / 9, concept: false },
-  architecture: { file: A("sketch-architecture.png"), ratio: 16 / 9, concept: false },
-  invoiceCheck: { file: A("app-invoice-fraud.png"), ratio: 900 / 600, concept: false },
-  spendAudit: { file: A("app-audit.png"), ratio: 1190 / 670, concept: false },
-  gpam: { file: A("sketch-gpam.png"), ratio: 16 / 9, concept: false },
-  payeeNotion: { file: A("app-payee-notion.png"), ratio: 1210 / 810, concept: false },
-  actions: { file: A("app-actions-verify.png"), ratio: 768 / 836, concept: false },
-  pdfLegit: { file: A("pdf-legit_acme_ACME-2026-037.png"), ratio: 910 / 1287 },
-  pdfFraud: { file: A("pdf-fraud_acme_ACME-2026-038.png"), ratio: 910 / 1287 },
+  problem: shot("sketch-problem.png", { concept: false }),
+  architecture: shot("sketch-architecture.png", { concept: false }),
+  invoiceCheck: shot("app-invoice-fraud.png", { concept: false }),
+  spendAudit: shot("app-audit.png", { concept: false }),
+  gpam: shot("sketch-gpam.png", { concept: false }),
+  payeeNotion: shot("app-payee-notion.png", { concept: false }),
+  actions: shot("app-actions-verify.png", { concept: false }),
+  pdfLegit: shot("pdf-legit_acme_ACME-2026-037.png"),
+  pdfFraud: shot("pdf-fraud_acme_ACME-2026-038.png"),
 };
 
 const THEME = {
@@ -188,7 +194,7 @@ pres.addSection({ title: "Key features" });
   stat(s, { x: 8.95, y: 5.05, w: 3.8, big: "6 / 6", small: "demo invoices get the expected verdict", color: C.accent1, name: "accuracy" });
   s.addNotes("[1:40–2:20] Drop in the invoice and its email. In under a second: high risk. The bank details differ from the 6 previous " +
     "payments, the domain imitates acme.co.uk, and the wording is pressure. Each flag shows previously versus this invoice. " +
-    "Genuine invoices come back green; a brand-new supplier asking £1,450 gets caution. Rules decide, so it is explainable and repeatable.");
+    "Genuine invoices come back Safe to pay with a tick; a brand-new supplier asking £1,450 gets caution. Rules decide, so it is explainable and repeatable.");
 }
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Key features" });
@@ -234,7 +240,7 @@ pres.addSection({ title: "Implementation" });
     ["Explainable", "Claude reads messy PDFs, emails and merchant names. Fixed rules give the verdict.", C.accent4],
     ["Private by design", "Account numbers are masked to the last 4 digits before storage and before any AI call.", C.accent1],
     ["Works offline", "Every AI step has a rule-based fallback, so the product and the demo never depend on the network.", C.accent3],
-    ["Tested", "99 automated tests against a deterministic demo dataset with known answers.", C.accent5],
+    ["Tested", "107 automated tests against a deterministic demo dataset with known answers.", C.accent5],
   ];
   cards.forEach(([h, b, col], i) => card(s, { x: 7.45, y: 1.35 + i * 1.3, w: 5.3, h: 1.18, head: h, body: b, color: col, headSize: 15, bodySize: 13 }));
   text(s, "Next.js + TypeScript + Tailwind · FastAPI + SQLite · Claude API (Anthropic SDK, structured outputs) · pdfplumber · rapidfuzz", {
@@ -242,7 +248,7 @@ pres.addSection({ title: "Implementation" });
   s.addNotes("[3:05–3:30] Next.js front end, FastAPI and SQLite behind it, and the Claude API with structured outputs. " +
     "The AI only extracts: invoice fields and merchant names. Eight deterministic rules decide, so every flag can be explained. " +
     "Account numbers are masked before anything reaches the AI, and every AI step has a fallback, so it runs offline. " +
-    "99 automated tests check it against ground truth.");
+    "107 automated tests check it against ground truth.");
 }
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation" });

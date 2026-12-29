@@ -1,7 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
+import { ArrowRight, CircleCheck, FileSpreadsheet, Loader2, TriangleAlert } from "lucide-react";
+import { ErrorNote } from "@/components/Page";
+import { Button } from "@/components/ui/button";
 import { api, shortDate, type IngestSummary } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 export function StatementUpload({ onDone }: { onDone?: (s: IngestSummary) => void }) {
   const input = useRef<HTMLInputElement>(null);
@@ -13,6 +18,7 @@ export function StatementUpload({ onDone }: { onDone?: (s: IngestSummary) => voi
   async function run(request: () => Promise<IngestSummary>) {
     setBusy(true);
     setError(null);
+    setSummary(null);
     try {
       const s = await request();
       setSummary(s);
@@ -36,7 +42,9 @@ export function StatementUpload({ onDone }: { onDone?: (s: IngestSummary) => voi
 
   return (
     <div>
-      <div
+      <button
+        type="button"
+        disabled={busy}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -49,66 +57,95 @@ export function StatementUpload({ onDone }: { onDone?: (s: IngestSummary) => voi
           if (file) upload(file);
         }}
         onClick={() => input.current?.click()}
-        className={`cursor-pointer rounded-xl border-2 border-dashed p-10 text-center transition ${
-          dragging ? "border-emerald-500 bg-emerald-50" : "border-slate-300 hover:border-slate-400"
-        }`}
+        className={cn(
+          "flex min-h-48 w-full flex-col items-center justify-center rounded-sm border-[1.5px] border-dashed bg-sheet p-8 text-center transition-colors",
+          dragging ? "border-solid border-ink" : "border-ink-3 hover:border-ink",
+        )}
       >
-        <p className="text-lg font-semibold text-slate-800">
-          {busy ? "Reading your statement…" : "Drop a bank statement CSV here"}
-        </p>
-        <p className="mt-1 text-sm text-slate-500">or click to choose a file · account numbers are masked on arrival</p>
-        <input
-          ref={input}
-          type="file"
-          accept=".csv,text/csv"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) upload(file);
-            e.target.value = "";
-          }}
-        />
-      </div>
-      <div className="mt-3 text-sm text-slate-500">
+        {busy ? (
+          <Loader2 className="size-6 animate-spin text-ink-2" aria-hidden="true" />
+        ) : (
+          <FileSpreadsheet className="size-6 text-ink-2" aria-hidden="true" />
+        )}
+        <span className="mt-3 font-serif text-xl font-semibold">{busy ? "Reading your statement…" : "Drop a bank statement CSV here"}</span>
+        <span className="mt-1 text-sm text-ink-2">or click to choose a file</span>
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept=".csv,text/csv"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) upload(file);
+          e.target.value = "";
+        }}
+      />
+      <p className="mt-3 text-sm text-ink-2">
         No statement to hand?{" "}
-        <button onClick={loadDemo} disabled={busy} className="font-medium text-emerald-700 hover:underline">
+        <button onClick={loadDemo} disabled={busy} className="font-medium text-ink underline underline-offset-4 hover:no-underline disabled:opacity-40">
           Load the Northwind Studio demo statement
-        </button>
-      </div>
+        </button>{" "}
+        <span className="text-ink-3">(a fictional business)</span>
+      </p>
 
-      {error && <p className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {summary && <SummaryToast summary={summary} onClose={() => setSummary(null)} />}
+      <div className="mt-6">
+        {error && <ErrorNote>{error}</ErrorNote>}
+        {summary && <Summary summary={summary} />}
+      </div>
     </div>
   );
 }
 
-function SummaryToast({ summary, onClose }: { summary: IngestSummary; onClose: () => void }) {
+/** The import result, right under the drop zone where the person is looking. */
+function Summary({ summary }: { summary: IngestSummary }) {
   const ai = summary.normaliser.llm ?? 0;
   return (
-    <div
-      role="status"
-      className="fixed bottom-6 right-6 z-50 w-96 rounded-xl border border-emerald-200 bg-white p-4 shadow-lg"
-    >
-      <div className="flex items-start justify-between">
-        <p className="font-semibold text-emerald-800">Statement imported</p>
-        <button onClick={onClose} className="text-slate-400 hover:text-slate-600" aria-label="Close">
-          ×
-        </button>
-      </div>
-      <p className="mt-1 text-sm text-slate-700">
-        {summary.rows_new} new transactions
-        {summary.rows_duplicate > 0 && `, ${summary.rows_duplicate} already imported`}
-        {summary.date_range && ` · ${shortDate(summary.date_range[0])} – ${shortDate(summary.date_range[1])}`}
+    <div role="status" className="rise-in border-t-2 border-ink pt-4">
+      <p className="flex items-center gap-2 font-serif text-xl font-semibold">
+        <CircleCheck className="size-5 text-safe" aria-hidden="true" />
+        Statement imported
       </p>
-      <p className="mt-1 text-sm text-slate-700">
-        {summary.payee_count} payees{ai > 0 && ` · ${ai} merchant names cleaned up by AI`}
-      </p>
+      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+        <div>
+          <dt className="text-ink-3">New transactions</dt>
+          <dd className="font-mono text-lg">
+            {summary.rows_new}
+            {summary.rows_duplicate > 0 && <span className="ml-1 text-sm text-ink-2">+{summary.rows_duplicate} already imported</span>}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-ink-3">Payees</dt>
+          <dd className="font-mono text-lg">{summary.payee_count}</dd>
+        </div>
+        {summary.date_range && (
+          <div className="col-span-2 sm:col-span-1">
+            <dt className="text-ink-3">Covering</dt>
+            <dd className="font-mono">
+              {shortDate(summary.date_range[0])} – {shortDate(summary.date_range[1])}
+            </dd>
+          </div>
+        )}
+      </dl>
+      {ai > 0 && <p className="mt-3 text-sm text-ink-2">{ai} merchant names cleaned up by AI.</p>}
       {summary.rows_skipped.length > 0 && (
-        <p className="mt-1 text-sm text-amber-700">
-          {summary.rows_skipped.length} rows skipped (line {summary.rows_skipped[0].line}:{" "}
-          {summary.rows_skipped[0].reason})
+        <p className="mt-3 flex gap-2 text-sm text-caution">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {summary.rows_skipped.length} rows skipped (line {summary.rows_skipped[0].line}: {summary.rows_skipped[0].reason})
         </p>
       )}
+      <div className="mt-5 flex flex-wrap gap-3">
+        <Button asChild size="lg">
+          <Link href="/">
+            See what needs you <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/payees">View your payees</Link>
+        </Button>
+      </div>
     </div>
   );
 }

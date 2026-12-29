@@ -1,7 +1,14 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, init);
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, init);
+  } catch (e) {
+    // fetch only throws when it gets no response at all: server down, wrong port, offline.
+    console.error(`fetch ${path} failed`, e);
+    throw new Error(`Can't reach the PayeeGuard server at ${API_URL}. Is the backend running (make dev)?`);
+  }
   if (!res.ok) {
     // FastAPI errors carry a readable `detail`; show it rather than just the status.
     const detail = await res
@@ -65,6 +72,9 @@ export const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 export type Verdict = "safe" | "caution" | "high_risk";
+
+/** Shown next to every verdict colour, so the verdict never depends on colour alone. */
+export const VERDICT_ICON: Record<Verdict, string> = { safe: "✓", caution: "!", high_risk: "✕" };
 
 export type Flag = {
   rule_id: string;
@@ -160,6 +170,16 @@ export type Utility = {
 export type OverlapSuggestions = { source: "llm" | "fallback"; groups: { tools: string[]; reason: string }[] };
 
 export type ActionType = "verify_supplier" | "cancel_subscription" | "gdpr_delete";
+
+export type ActionRow = {
+  id: number;
+  type: ActionType;
+  to: string | null;
+  subject: string;
+  created_at: string;
+  invoice_id: number | null;
+  payee_id: number | null;
+};
 
 export type DraftRequest = { type: ActionType; invoice_id?: number; payee_id?: number };
 

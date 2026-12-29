@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 type Health = { status: string; llm: "enabled" | "disabled" };
 
+/** A quiet status line for the footer: is the server up, and is the AI on or in fallback mode? */
 export function BackendStatus() {
   const [health, setHealth] = useState<Health | null>(null);
   const [error, setError] = useState(false);
@@ -13,27 +15,26 @@ export function BackendStatus() {
     api<Health>("/api/health").then(setHealth).catch(() => setError(true));
   }, []);
 
-  if (error) {
-    return <Badge tone="red">Backend: unreachable. Is it running on port 8000?</Badge>;
-  }
-  if (!health) return <Badge tone="slate">Backend: checking…</Badge>;
+  if (error) return <Item ok={false}>Backend: unreachable. Is it running on port 8000?</Item>;
+  if (!health) return <Item ok={null}>Backend: checking…</Item>;
   return (
-    <div className="flex gap-2">
-      <Badge tone="green">Backend: OK</Badge>
-      <Badge tone={health.llm === "enabled" ? "green" : "amber"}>
-        AI: {health.llm === "enabled" ? "on" : "off (fallback mode)"}
-      </Badge>
-    </div>
+    <>
+      <Item ok>Backend: OK</Item>
+      <Item ok={health.llm === "enabled" ? true : null}>
+        AI: {health.llm === "enabled" ? "on" : "off (rule-based fallback)"}
+      </Item>
+    </>
   );
 }
 
-const TONES = {
-  green: "bg-emerald-100 text-emerald-800",
-  amber: "bg-amber-100 text-amber-800",
-  red: "bg-red-100 text-red-800",
-  slate: "bg-slate-100 text-slate-700",
-};
-
-function Badge({ tone, children }: { tone: keyof typeof TONES; children: React.ReactNode }) {
-  return <span className={`rounded-full px-3 py-1 text-xs font-medium ${TONES[tone]}`}>{children}</span>;
+function Item({ ok, children }: { ok: boolean | null; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span
+        aria-hidden="true"
+        className={cn("size-1.5 rounded-full", ok === true ? "bg-safe" : ok === false ? "bg-risk" : "bg-ink-3")}
+      />
+      {children}
+    </span>
+  );
 }

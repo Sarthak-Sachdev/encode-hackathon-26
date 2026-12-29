@@ -116,6 +116,14 @@ them.
 - **5 likely-unused tools**, £81.73 a month, **about £981 a year**: Zoom and Dropbox duplicate
   Google Workspace (Meet, Drive); Loom, Grammarly and Typeform are still billed after a £1 trial.
 
+The Dashboard after the demo run: both features and the drafted emails in one place.
+
+![Dashboard: what needs you, Spend Audit figures, recent invoice checks and drafted actions](deck/assets/app-dashboard.png)
+
+A landing page at `/welcome` explains the problem and the two features, with a button into the app.
+
+![Landing page: "Every pound leaving your business, checked." beside the verdict for the fake invoice](deck/assets/app-welcome.png)
+
 ## How it works
 
 ![Architecture sketch](deck/assets/sketch-architecture.png)
@@ -160,7 +168,7 @@ check every AI step live and `make demo` (or `make dev`) to run the app. API doc
 http://localhost:8000/docs.
 
 ```bash
-make test    # 99 backend tests + frontend lint
+make test    # 107 backend tests + frontend lint
 make data    # regenerate the fictional demo data (byte-identical)
 ```
 
@@ -184,7 +192,8 @@ make data    # regenerate the fictional demo data (byte-identical)
 | 3 | Invoice Check: field extraction + 8 explainable fraud checks | ✅ done |
 | 4 | Spend Audit: subscriptions, price rises, breaches, unused tools | ✅ done |
 | 5 | Drafted actions: verification, cancellation, GDPR deletion emails | ✅ done |
-| 6 | Polish + demo video ([how to record](docs/DEMO_RECORDING.md)) | next |
+| 6 | Polish: demo reliability, edge cases, mobile layout, error messages | ✅ done |
+| 6b | Demo video ([how to record](docs/DEMO_RECORDING.md)) and submission | next |
 
 The full plan is in [planning/](planning/README.md).
 
@@ -212,7 +221,7 @@ planning/      phase-by-phase MVP plan (source of truth for scope)
 backend/       FastAPI + SQLite + Claude API (Python)
 frontend/      Next.js + TypeScript + Tailwind
 sample-data/   generate.py and the generated demo files (all fictional)
-docs/          DEMO_RECORDING.md, PROJECT_DESCRIPTION.md
+docs/          DEMO_RECORDING.md, PROJECT_DESCRIPTION.md, QA_PREP.md (pitch script, judge Q&A)
 deck/          evaluator deck: PayeeGuard.pptx, rebuilt every phase (make deck)
 CLAUDE.md      how AI coding agents work in this repo
 ```

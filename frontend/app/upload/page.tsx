@@ -1,29 +1,31 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { PageHeader } from "@/components/Page";
 import { StatementUpload } from "@/components/StatementUpload";
 
 export default function UploadPage() {
-  const [done, setDone] = useState(false);
   return (
-    <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold">Upload statement</h1>
-      <p className="mt-1 text-slate-600">
-        Export a CSV from your business bank. PayeeGuard groups every payment into payees, spots recurring charges and
-        remembers which bank account each supplier uses.
-      </p>
-      <div className="mt-6">
-        <StatementUpload onDone={() => setDone(true)} />
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div>
+        <PageHeader title="Upload statement">
+          Export a CSV from your business bank. PayeeGuard groups every payment into payees, spots recurring charges and remembers
+          which bank account each supplier uses.
+        </PageHeader>
+        <div className="mt-8">
+          <StatementUpload />
+        </div>
       </div>
-      {done && (
-        <Link
-          href="/payees"
-          className="mt-6 inline-block rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
-        >
-          View your payees →
-        </Link>
-      )}
+      <aside className="text-sm leading-relaxed text-ink-2 lg:pt-3">
+        <h2 className="font-serif text-lg font-semibold text-ink">What happens to the file</h2>
+        <ol className="mt-3 space-y-3 border-t border-ink pt-3">
+          <li>Account numbers are cut to their last 4 digits as soon as the file arrives.</li>
+          <li>
+            Each line is matched to a payee, so <span className="font-mono text-xs">NOTION.SO</span> and{" "}
+            <span className="font-mono text-xs">PAYPAL *NOTIONLABS</span> both become Notion.
+          </li>
+          <li>Repeat charges become subscriptions on Spend Audit; supplier bank details become the record Invoice Check compares against.</li>
+        </ol>
+      </aside>
     </div>
   );
 }
