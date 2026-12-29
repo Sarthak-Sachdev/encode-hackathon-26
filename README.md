@@ -118,7 +118,7 @@ them.
 
 The Dashboard after the demo run: both features and the drafted emails in one place.
 
-![Dashboard: money-out risk, Spend Audit cards, recent invoice checks and drafted actions](deck/assets/app-dashboard.png)
+![Dashboard: what needs you, Spend Audit figures, recent invoice checks and drafted actions](deck/assets/app-dashboard.png)
 
 ## How it works
 

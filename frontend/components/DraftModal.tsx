@@ -140,7 +140,7 @@ export function DraftModal({ request, title, onClose }: { request: DraftRequest;
                 </label>
                 <label className="block text-sm">
                   <span className="font-medium">Message</span>
-                  <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={12} className="mt-1 bg-sheet leading-relaxed" />
+                  <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10} className="mt-1 bg-sheet leading-relaxed" />
                 </label>
                 {toFill.length > 0 && (
                   <p className="flex flex-wrap items-center gap-1.5 text-sm text-caution">

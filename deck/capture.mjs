@@ -23,23 +23,23 @@ const SHOTS = {
       const r = await fetch(`${BACKEND}/api/demo/reset`, { method: "POST" });
       if (!r.ok) throw new Error(`demo reset failed: ${r.status}`);
       await page.reload({ waitUntil: "networkidle" });
-      await page.click("td:text-is('Notion')");
+      await page.getByRole("button", { name: "Notion", exact: true }).click();
       await page.waitForSelector("text=Merged from");
       await page.evaluate(() => window.scrollTo(0, 0));
     },
-    clip: { x: 230, y: 0, width: 1210, height: 810 },
+    clip: { x: 0, y: 0, width: 1440, height: 810 },
   },
   // Headline cards, what needs attention and the top vendors (demo data from the shot above).
   audit: {
     path: "/audit",
     prepare: (page) => page.waitForSelector("text=Needs attention"),
-    clip: { x: 240, y: 20, width: 1190, height: 670 },
+    clip: { x: 100, y: 64, width: 1240, height: 700 },
   },
   "invoice-fraud": {
     path: "/invoices",
     prepare: (page) => checkInvoice(page, "fraud_acme_ACME-2026-038"),
     fullPage: true,
-    clip: { x: 240, y: 300, width: 900, height: 600 },
+    clip: { x: 100, y: 180, width: 1240, height: 720 },
   },
   // Phase 5: the drafted verification email for the fake invoice. It makes the window taller, so only the dashboard follows it.
   "actions-verify": {
@@ -50,7 +50,7 @@ const SHOTS = {
       await page.click("button:text-is('Verify with supplier')");
       await page.getByRole("dialog").getByText("Checklist").waitFor();
     },
-    clip: { x: 336, y: 24, width: 768, height: 836 },
+    clip: { x: 264, y: 8, width: 912, height: 884 },
   },
   // Phase 6: the Dashboard after a demo run (for the README). Rebuilds its own data through the API,
   // so the earlier shots' repeated checks don't show: one genuine and one fake invoice, two drafts.
@@ -78,7 +78,7 @@ const SHOTS = {
       await page.reload({ waitUntil: "networkidle" });
       await page.waitForSelector("text=Drafted actions");
     },
-    clip: { x: 224, y: 0, width: 1216, height: 900 },
+    clip: { x: 100, y: 0, width: 1240, height: 900 },
   },
 };
 
