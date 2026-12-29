@@ -1,7 +1,7 @@
 # Graph Report - encode-hackathon-26  (2026-12-29)
 
 ## Corpus Check
-- 87 files · ~39,759 words
+- 87 files · ~39,908 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .example 1, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a20823af`
+- Built from commit: `78927061`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
