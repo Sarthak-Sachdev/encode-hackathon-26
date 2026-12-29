@@ -50,6 +50,30 @@ point, the slash commands are a convenience.
 4. **Ship:** tick the boxes in the phase doc, update the evaluator deck (below), `make graph`,
    check the GitHub tree is in sync (branch pushed, no stray or secret files, PR state), commit, push.
 
+## Website design tools: default to Impeccable
+
+Several design skills are installed and they give conflicting advice. **Use one per task.** Unless the
+user names another, use **Impeccable** (`/impeccable init` once, then `/impeccable critique`, `audit`,
+`polish`). Do not auto-load or mix in the others.
+
+| Only when the user asks for it | Invoke |
+|---|---|
+| Frontend Design | `/frontend-design:frontend-design` |
+| Hallmark | `/hallmark` |
+| UI UX Pro Max | `/ui-ux-pro-max:ui-ux-pro-max` |
+| gstack design | `/design-consultation`, `/plan-design-review`, `/design-shotgun`, `/design-html` |
+| Taste Skill | `/design-taste-frontend` |
+| Unslop | `/unslop` |
+
+- Helpers, fine alongside any of them: shadcn MCP and 21st MCP (`.mcp.json`), Chrome DevTools MCP,
+  `/prototype` (throwaway experiments only).
+- `frontend/` is Tailwind v4 without shadcn components so far. `frontend/components.json` only configures
+  the registries (`@shadcn`, `@react-bits`); adding a component also needs `lib/utils.ts`.
+- Plugins are declared in `.claude/settings.json`. Hallmark, Taste, prototype and Chrome DevTools are
+  per-machine installs: see `docs/DESIGN_TOOLS.md`.
+- The demo video is recorded from this UI: after any visual change run `make demo` and `make demo-offline`,
+  and recapture the deck screenshots.
+
 ## Navigating the code: the graphify graph (use it first)
 
 `graphify-out/` holds a code graph of the repo, built locally from the source with no AI calls
