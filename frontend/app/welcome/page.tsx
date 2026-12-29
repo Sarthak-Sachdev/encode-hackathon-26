@@ -229,8 +229,8 @@ function VerdictSpecimen() {
           {rows.map((r) => (
             <tr key={r.check} className="border-b border-rule align-top">
               <td className="py-2.5 pr-3 font-medium">{r.check}</td>
-              <td className="py-2.5 pr-3 font-mono text-xs">{r.before}</td>
-              <td className="py-2.5 font-mono text-xs text-risk underline decoration-risk/50 decoration-wavy underline-offset-4">{r.now}</td>
+              <td className="py-2.5 pr-3 font-mono text-xs whitespace-nowrap">{r.before}</td>
+              <td className="py-2.5 font-mono text-xs whitespace-nowrap text-risk underline decoration-risk/50 decoration-wavy underline-offset-4">{r.now}</td>
             </tr>
           ))}
         </tbody>

@@ -9,19 +9,25 @@ const { applyTheme } = require(process.env.PPTX_SKILL_DIR
   : "./apply_theme.js");
 
 const A = (f) => path.join(__dirname, "assets", f);
+// Width / height of a PNG, read from its header, so a re-cropped screenshot never gets stretched.
+const pngRatio = (file) => {
+  const b = fs.readFileSync(file);
+  return b.readUInt32BE(16) / b.readUInt32BE(20);
+};
+const shot = (f, extra = {}) => ({ file: A(f), ratio: pngRatio(A(f)), ...extra });
 const status = JSON.parse(fs.readFileSync(path.join(__dirname, "status.json"), "utf8"));
 
 // Swap these to real screenshots as phases ship (e.g. spendAudit: A("app-audit.png")).
 const IMAGES = {
-  problem: { file: A("sketch-problem.png"), ratio: 16 / 9, concept: false },
-  architecture: { file: A("sketch-architecture.png"), ratio: 16 / 9, concept: false },
-  invoiceCheck: { file: A("app-invoice-fraud.png"), ratio: 900 / 600, concept: false },
-  spendAudit: { file: A("app-audit.png"), ratio: 1190 / 670, concept: false },
-  gpam: { file: A("sketch-gpam.png"), ratio: 16 / 9, concept: false },
-  payeeNotion: { file: A("app-payee-notion.png"), ratio: 1210 / 810, concept: false },
-  actions: { file: A("app-actions-verify.png"), ratio: 768 / 836, concept: false },
-  pdfLegit: { file: A("pdf-legit_acme_ACME-2026-037.png"), ratio: 910 / 1287 },
-  pdfFraud: { file: A("pdf-fraud_acme_ACME-2026-038.png"), ratio: 910 / 1287 },
+  problem: shot("sketch-problem.png", { concept: false }),
+  architecture: shot("sketch-architecture.png", { concept: false }),
+  invoiceCheck: shot("app-invoice-fraud.png", { concept: false }),
+  spendAudit: shot("app-audit.png", { concept: false }),
+  gpam: shot("sketch-gpam.png", { concept: false }),
+  payeeNotion: shot("app-payee-notion.png", { concept: false }),
+  actions: shot("app-actions-verify.png", { concept: false }),
+  pdfLegit: shot("pdf-legit_acme_ACME-2026-037.png"),
+  pdfFraud: shot("pdf-fraud_acme_ACME-2026-038.png"),
 };
 
 const THEME = {
@@ -188,7 +194,7 @@ pres.addSection({ title: "Key features" });
   stat(s, { x: 8.95, y: 5.05, w: 3.8, big: "6 / 6", small: "demo invoices get the expected verdict", color: C.accent1, name: "accuracy" });
   s.addNotes("[1:40–2:20] Drop in the invoice and its email. In under a second: high risk. The bank details differ from the 6 previous " +
     "payments, the domain imitates acme.co.uk, and the wording is pressure. Each flag shows previously versus this invoice. " +
-    "Genuine invoices come back green; a brand-new supplier asking £1,450 gets caution. Rules decide, so it is explainable and repeatable.");
+    "Genuine invoices come back Safe to pay with a tick; a brand-new supplier asking £1,450 gets caution. Rules decide, so it is explainable and repeatable.");
 }
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Key features" });

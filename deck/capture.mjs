@@ -45,12 +45,12 @@ const SHOTS = {
   "actions-verify": {
     path: "/invoices",
     prepare: async (page) => {
-      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.setViewportSize({ width: 1440, height: 1000 }); // tall enough for the whole dialog
       await checkInvoice(page, "fraud_acme_ACME-2026-038");
       await page.click("button:text-is('Verify with supplier')");
       await page.getByRole("dialog").getByText("Checklist").waitFor();
     },
-    clip: { x: 264, y: 8, width: 912, height: 884 },
+    clip: { x: 264, y: 8, width: 912, height: 984 },
   },
   // Phase 6: the Dashboard after a demo run (for the README). Rebuilds its own data through the API,
   // so the earlier shots' repeated checks don't show: one genuine and one fake invoice, two drafts.
@@ -79,6 +79,12 @@ const SHOTS = {
       await page.waitForSelector("text=Drafted actions");
     },
     clip: { x: 100, y: 0, width: 1240, height: 900 },
+  },
+  // Redesign: the /welcome landing page's first screen (for the README). Needs no data.
+  welcome: {
+    path: "/welcome",
+    prepare: (page) => page.setViewportSize({ width: 1440, height: 810 }),
+    clip: { x: 0, y: 0, width: 1440, height: 640 },
   },
 };
 

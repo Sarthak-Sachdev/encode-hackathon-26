@@ -120,6 +120,10 @@ The Dashboard after the demo run: both features and the drafted emails in one pl
 
 ![Dashboard: what needs you, Spend Audit figures, recent invoice checks and drafted actions](deck/assets/app-dashboard.png)
 
+A landing page at `/welcome` explains the problem and the two features, with a button into the app.
+
+![Landing page: "Every pound leaving your business, checked." beside the verdict for the fake invoice](deck/assets/app-welcome.png)
+
 ## How it works
 
 ![Architecture sketch](deck/assets/sketch-architecture.png)
