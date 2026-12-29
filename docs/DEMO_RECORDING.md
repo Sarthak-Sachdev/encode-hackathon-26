@@ -72,7 +72,7 @@ Settings: MP4 (H.264), 1080p, 30 fps. Record a few seconds of silence first to c
 | 1:20 | Payees → Acme Print Ltd | "We've paid Acme every month, always to the same account." |
 | 1:30 | Invoice Check → legit Acme invoice | Green: matches history. |
 | 1:45 | Invoice Check → fraud Acme invoice + email | Red: changed bank details, look-alike domain, urgency. |
-| 2:15 | Verify with supplier | It writes to the *real* Acme address from history, never the fraudster's. |
+| 2:15 | Verify with supplier | It writes to the *real* Acme address from your supplier records, never the fraudster's; try typing the fraud domain to show it's blocked. |
 | 2:30 | Back to Dashboard | Close: "Every pound leaving your business, checked." |
 
 Tips: move the mouse slowly, pause a beat on each verdict, and record the voice-over

@@ -29,6 +29,15 @@ def _load_suppliers() -> dict[tuple[str, str], dict]:
     return {(s["sort_code"], s["account"][-4:]): s for s in json.loads(SUPPLIERS_FILE.read_text())}
 
 
+def supplier_record(payee: Payee) -> dict | None:
+    """The business's own record (email, phone) for a payee, found by the bank account it was paid at."""
+    suppliers = _load_suppliers()
+    for acct in payee.known_bank_accounts or []:
+        if (acct["sort_code"], acct["acct_last4"]) in suppliers:
+            return suppliers[(acct["sort_code"], acct["acct_last4"])]
+    return None
+
+
 def _account(t: Transaction) -> tuple[str, str] | None:
     if t.counterparty_sort_code and t.counterparty_account_masked:
         return t.counterparty_sort_code, t.counterparty_account_masked[-4:]

@@ -41,6 +41,17 @@ const SHOTS = {
     fullPage: true,
     clip: { x: 240, y: 300, width: 900, height: 600 },
   },
+  // Phase 5: the drafted verification email for the fake invoice. Keep it last: it makes the window taller.
+  "actions-verify": {
+    path: "/invoices",
+    prepare: async (page) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await checkInvoice(page, "fraud_acme_ACME-2026-038");
+      await page.click("button:text-is('Verify with supplier')");
+      await page.getByRole("dialog").getByText("Checklist").waitFor();
+    },
+    clip: { x: 336, y: 24, width: 768, height: 836 },
+  },
 };
 
 // Drop a demo invoice PDF and its email on the Invoice Check page and wait for the verdict.

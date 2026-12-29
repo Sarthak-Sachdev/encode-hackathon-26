@@ -15,19 +15,19 @@ PayeeGuard: every pound leaving your business, checked. It stops fake invoices a
 
 ## Short version (~150 words)
 
-146 words, 902 characters.
+151 words, 941 characters.
 
 ---
-Small businesses lose money in two ways they can't see. Fraudsters send invoices that copy a real supplier but carry new bank details: business email compromise, with $2.77 billion in losses reported to the FBI in 2024. And vendors with the business's card keep billing: price rises, forgotten trials, unused tools, and breached vendors that still hold the card.
+Small businesses lose money in two ways they can't see. Fraudsters send invoices that copy a real supplier but carry new bank details: business email compromise, with $2.77 billion in losses reported to the FBI in 2024. And vendors keep billing the business's card: price rises, forgotten trials, unused tools, breached vendors.
 
-PayeeGuard reads a bank statement and builds a payee ledger: who the business pays, how often, how much, and to which bank account and email domain. Invoice Check compares each new invoice with that ledger and gives a Safe, Caution or High risk verdict with plain-English reasons. Spend Audit lists every subscription and flags price rises, breached vendors and likely-unused tools.
+PayeeGuard reads a bank statement and builds a payee ledger: who the business pays, how much, and to which bank account and email domain. Invoice Check compares each new invoice with that ledger and gives a Safe, Caution or High risk verdict with plain-English reasons. Spend Audit lists every subscription and flags price rises, breached vendors and likely-unused tools. Each warning comes with a drafted email to verify, cancel or request data deletion.
 
 AI only extracts fields and cleans up names; explainable rules decide. Account numbers are masked before any AI call, and the app also runs fully offline.
 ---
 
 ## Long version (~500 words)
 
-507 words, 3034 characters.
+511 words, 3082 characters.
 
 ---
 PayeeGuard: every pound leaving your business, checked.
@@ -36,13 +36,13 @@ The problem. A small business pays money out in two ways, and both leak. The fir
 
 The solution. PayeeGuard reads the business's bank statement and builds one payee ledger: who the business pays, how often, the usual amount, and the bank account and email domain each payee was paid at. Two features check new money against that ledger.
 
-Invoice Check: drop in an invoice PDF and the email it came with. PayeeGuard extracts the supplier, amount, invoice number, bank details and sender domain, matches the supplier to the ledger, and runs 8 checks: changed bank details, look-alike or mismatched sender domain, a new payee asking for a large amount, an unusually large amount, urgent wording, duplicate invoices and free webmail senders. It gives a Safe, Caution or High risk verdict, and every warning shows what the ledger expected next to what the invoice says.
+Invoice Check: drop in an invoice PDF and the email it came with. PayeeGuard extracts the supplier, amount, invoice number, bank details and sender domain and runs 8 checks: changed bank details, look-alike or mismatched sender domain, a new payee asking for a large amount, an unusually large amount, urgent wording, duplicate invoices and free webmail senders. It gives a Safe, Caution or High risk verdict, and every warning shows what the ledger expected next to what the invoice says.
 
-Spend Audit: from the same ledger, PayeeGuard lists every subscription and flags price rises, vendors with a reported breach, and likely-unused tools (one whose job a suite you already pay for covers, or one still billed after a £1 trial). The owner confirms each with a Used / Not used toggle.
+Spend Audit: from the same ledger, PayeeGuard lists every subscription and flags price rises, vendors with a reported breach, and likely-unused tools, such as one still billed after a £1 trial.
+
+Drafted actions. Each warning comes with a one-click email the owner checks and sends: a verification request to the supplier's address from the business's own records (never the address on the invoice), a subscription cancellation, or a UK GDPR Article 17 data-deletion request. Replying to the suspicious sender is blocked, and the AI may reword a draft only if a fact check passes.
 
 The demo. On six months of fictional data for a made-up design agency, PayeeGuard flags a fake £1,330.80 invoice from a look-alike domain as High risk, because the supplier was paid 6 times before at a different bank account. Three genuine invoices come back Safe and two unusual ones get Caution. Spend Audit finds 23 subscriptions costing £754.77 a month, 2 price rises (Adobe +40%, Slack +20%), 2 breached vendors and 5 likely-unused tools worth about £981 a year.
 
-How it works. The AI (Claude) only extracts invoice fields and cleans up merchant names; deterministic rules decide every verdict, so each flag can be explained and the same invoice fields always give the same answer. Account numbers are masked to their last 4 digits before any AI call. Every AI step has a rule-based fallback, so the whole app runs offline with no API key. Built with Next.js, FastAPI, SQLite and the Claude API, with 76 automated tests checked against the demo's known answers.
-
-Next: one-click drafted emails to verify an invoice with the supplier, cancel a subscription, or ask a breached vendor to delete the business's data.
+How it works. The AI (Claude) only extracts invoice fields and cleans up merchant names; deterministic rules decide every verdict, so each flag can be explained. Account numbers are masked to their last 4 digits before any AI call. Every AI step has a rule-based fallback, so the whole app runs offline with no API key. Built with Next.js, FastAPI, SQLite and the Claude API, with 99 automated tests checked against the demo's known answers.
 ---

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AuditCards } from "@/components/AuditCards";
+import { DraftModal } from "@/components/DraftModal";
 import {
   api,
   money,
   shortDate,
   type AuditSummary,
+  type DraftRequest,
   type OverlapSuggestions,
   type Subscription,
   type Utility,
@@ -32,6 +34,7 @@ export default function AuditPage() {
   const [overlaps, setOverlaps] = useState<OverlapSuggestions | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
+  const [drafting, setDrafting] = useState<{ request: DraftRequest; title: string } | null>(null);
 
   const load = useCallback(
     () =>
@@ -216,13 +219,21 @@ export default function AuditPage() {
                 <td className="px-4 py-2">
                   <div className="flex flex-col items-start gap-1 whitespace-nowrap text-xs">
                     {(s.likely_unused || s.price_rise) && (
-                      <button disabled title="Coming soon (Phase 5)" className="cursor-not-allowed text-slate-400">
-                        Draft cancellation · soon
+                      <button
+                        onClick={() =>
+                          setDrafting({ request: { type: "cancel_subscription", payee_id: s.payee_id }, title: s.name })
+                        }
+                        className="font-medium text-sky-700 hover:underline"
+                      >
+                        Draft cancellation
                       </button>
                     )}
-                    {s.breach && (
-                      <button disabled title="Coming soon (Phase 5)" className="cursor-not-allowed text-slate-400">
-                        Draft data-deletion request · soon
+                    {(s.breach || s.user_marked === "unused") && (
+                      <button
+                        onClick={() => setDrafting({ request: { type: "gdpr_delete", payee_id: s.payee_id }, title: s.name })}
+                        className="font-medium text-sky-700 hover:underline"
+                      >
+                        Draft data-deletion request
                       </button>
                     )}
                   </div>
@@ -264,6 +275,7 @@ export default function AuditPage() {
           </section>
         )}
       </div>
+      {drafting && <DraftModal request={drafting.request} title={drafting.title} onClose={() => setDrafting(null)} />}
     </div>
   );
 }

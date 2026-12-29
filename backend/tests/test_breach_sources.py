@@ -80,4 +80,4 @@ def test_check_ai_reports_fallbacks_and_fails_offline(capsys):
 
     assert main() == 1  # tests run with LLM_DISABLED=1: every step must say so
     out = capsys.readouterr().out
-    assert out.count("FALLBACK |") == 4 and "4 step(s) used the fallback" in out
+    assert out.count("FALLBACK |") == 5 and "5 step(s) used the fallback" in out

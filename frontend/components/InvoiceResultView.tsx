@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DraftModal } from "@/components/DraftModal";
 import { api, money, shortDate, type Flag, type InvoiceResult, type Verdict } from "@/lib/api";
 
 const VERDICT: Record<Verdict, { label: string; box: string; badge: string }> = {
@@ -19,6 +20,7 @@ export function InvoiceResultView({ result, onChange }: { result: InvoiceResult;
   const v = VERDICT[assessment.verdict];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   async function post(path: string, body?: object) {
     setBusy(true);
@@ -82,11 +84,10 @@ export function InvoiceResultView({ result, onChange }: { result: InvoiceResult;
       <div className="flex flex-wrap items-center gap-3">
         {assessment.verdict !== "safe" && (
           <button
-            disabled
-            title="Drafting the verification email arrives in Phase 5"
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white opacity-60"
+            onClick={() => setVerifying(true)}
+            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
           >
-            Verify with supplier (coming soon)
+            Verify with supplier
           </button>
         )}
         {assessment.verdict !== "high_risk" && !invoice.verified && (
@@ -100,6 +101,14 @@ export function InvoiceResultView({ result, onChange }: { result: InvoiceResult;
         )}
         {error && <span className="text-sm text-red-700">{error}</span>}
       </div>
+
+      {verifying && (
+        <DraftModal
+          request={{ type: "verify_supplier", invoice_id: invoice.id }}
+          title={`${payee?.canonical_name ?? invoice.supplier_name ?? "Supplier"} · ${invoice.invoice_number ?? "invoice"}`}
+          onClose={() => setVerifying(false)}
+        />
+      )}
 
       <FieldsCard result={result} busy={busy} onRerun={(changes) => post(`/api/invoices/${invoice.id}/recheck`, changes)} />
     </div>

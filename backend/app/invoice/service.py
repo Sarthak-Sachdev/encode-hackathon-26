@@ -12,7 +12,7 @@ from app.ingest.pii_mask import mask_account, mask_text
 from app.invoice.extractor import domain_of, extract, parse_email, pdf_text
 from app.invoice.risk_rules import Context, run_rules
 from app.invoice.verdict import decide, summarise
-from app.models import Invoice, Payee, RiskAssessment, Transaction
+from app.models import DraftAction, Invoice, Payee, RiskAssessment, Transaction
 
 NAME_MATCH = 85
 _LEGAL = re.compile(r"\b(ltd|limited|plc|llp|inc|co|company)\b\.?", re.I)
@@ -74,6 +74,8 @@ def check_invoice(pdf: bytes, file_name: str, email_raw: str | None, session: Se
 def _delete(inv: Invoice, session: Session) -> None:
     for a in session.exec(select(RiskAssessment).where(RiskAssessment.invoice_id == inv.id)).all():
         session.delete(a)
+    for d in session.exec(select(DraftAction).where(DraftAction.invoice_id == inv.id)).all():
+        session.delete(d)
     session.delete(inv)
     session.flush()
 

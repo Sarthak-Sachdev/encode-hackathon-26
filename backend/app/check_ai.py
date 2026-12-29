@@ -4,12 +4,14 @@
 
 Exits 1 if any step fell back, so a broken key or network shows before a demo.
 Uses demo data only; nothing is written to the database.
+A drafted email that fails its fact check counts as FALLBACK (the log says why).
 """
 
 from __future__ import annotations
 
 import sys
 
+from app.actions.email_drafter import SIGN_OFF, Draft, _reword
 from app.audit.unused import overlap_suggestions
 from app.config import REPO_ROOT, settings
 from app.invoice.extractor import extract, pdf_text
@@ -22,6 +24,10 @@ FRAUD_PDF = REPO_ROOT / "sample-data" / "invoices" / "fraud_acme_ACME-2026-038.p
 MERCHANTS = ["SQ *HARBOUR COFFEE ROASTERS", "PAYPAL *ETSY SELLER", "LINKEDIN PRE 8273641"]
 SUBSCRIPTIONS = {"Google Workspace", "Microsoft 365", "Zoom", "Dropbox", "Slack", "Loom", "Vimeo", "Canva",
                  "Adobe Creative Cloud", "Figma"}
+CANCEL = Draft(subject="Please cancel our Zoom subscription", body=(
+    "Hello Zoom team,\n\nPlease cancel our Zoom subscription for the account registered to {{account_email}}, "
+    "from the end of the current billing period. We currently pay £15.99 monthly.\n\n"
+    "Please confirm the cancellation in writing and send a final invoice.\n\n" + SIGN_OFF))
 
 
 def main() -> int:
@@ -30,6 +36,7 @@ def main() -> int:
     fields, extraction = extract(pdf_text(FRAUD_PDF.read_bytes()))
     labels = _ask_llm(MERCHANTS)
     overlaps = overlap_suggestions(SUBSCRIPTIONS)
+    reworded, drafting = _reword(CANCEL, ["Zoom", "£15.99"])
     steps = [
         ("Ping", ping["source"], ping["reply"]),
         ("Invoice extraction (fraud Acme PDF)", extraction,
@@ -37,6 +44,7 @@ def main() -> int:
         ("Merchant names (batch)", "llm" if labels else "fallback",
          "; ".join(f"{raw} → {name} ({cat})" for raw, (name, cat) in labels.items()) or "no AI labels"),
         ("Spend Audit overlaps", overlaps["source"], "; ".join(" + ".join(g["tools"]) for g in overlaps["groups"])),
+        ("Drafted email wording (fact-checked)", drafting, reworded.subject),
     ]
     for name, source, detail in steps:
         print(f"{'live AI ' if source == 'llm' else 'FALLBACK'} | {name}: {detail}")
