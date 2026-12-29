@@ -19,6 +19,8 @@ const IMAGES = {
   spendAudit: { file: A("sketch-spendAudit.png"), ratio: 16 / 9, concept: true },
   gpam: { file: A("sketch-gpam.png"), ratio: 16 / 9, concept: false },
   dashboard: { file: A("app-dashboard.png"), ratio: 1000 / 330, concept: false },
+  payees: { file: A("app-payees.png"), ratio: 1440 / 520, concept: false },
+  payeeNotion: { file: A("app-payee-notion.png"), ratio: 1210 / 810, concept: false },
   pdfLegit: { file: A("pdf-legit_acme_ACME-2026-037.png"), ratio: 910 / 1287 },
   pdfFraud: { file: A("pdf-fraud_acme_ACME-2026-038.png"), ratio: 910 / 1287 },
 };
@@ -161,6 +163,22 @@ pres.addSection({ title: "Solution" });
 }
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
+  title(s, "Live: the payee ledger, built from one bank statement");
+  image(s, "payeeNotion", { x: M, y: 1.35, w: 8.3, h: 4.75, name: "payee ledger screenshot" });
+  text(s, "Real screenshot: demo statement uploaded, Notion opened", { x: M, y: 6.15, w: 8.3, h: 0.3, fontSize: 11,
+    italic: true, color: C.accent6, objectName: "ledger caption" });
+  const pts = [
+    ["265 rows → 44 payees", "messy card, Direct Debit and bank-transfer lines grouped and named", C.accent4],
+    ["3 spellings, 1 payee", "PAYPAL *NOTIONLABS, NOTION LABS INC and CARD 4421 NOTION.SO are all Notion", C.accent5],
+    ["Knows the real bank account", "Acme Print Ltd: 6 payments, always to 20-45-77 ****7265", C.accent1],
+  ];
+  pts.forEach(([h, b, col], i) => card(s, { x: 9.15, y: 1.45 + i * 1.55, w: 3.6, h: 1.4, head: h, body: b, color: col, headSize: 15, bodySize: 12 }));
+  s.addNotes("This is the working Phase 2 build. A seed directory of well-known billers, fuzzy matching and one batched AI call " +
+    "turn raw statement lines into payees; account numbers are masked to the last 4 digits on arrival. " +
+    "It spots 23 monthly subscriptions and remembers each supplier's bank account, which is what the invoice check compares against.");
+}
+{
+  const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
   title(s, "Same supplier, same branding. Spot the difference?");
   const lg = image(s, "pdfLegit", { x: M, y: 1.75, w: 3.9, h: 5.1, name: "legit invoice" });
   const fr = image(s, "pdfFraud", { x: 4.75, y: 1.75, w: 3.9, h: 5.1, name: "fraud invoice" });
@@ -222,8 +240,8 @@ pres.addSection({ title: "How it works" });
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "How it works" });
   title(s, "Progress so far");
-  image(s, "dashboard", { x: M, y: 1.3, w: 6.9, h: 2.5, name: "live dashboard" });
-  text(s, "Live app today: dashboard with backend and AI status", { x: M, y: 3.85, w: 6.9, h: 0.3, fontSize: 11,
+  image(s, "payees", { x: M, y: 1.3, w: 6.9, h: 2.5, name: "live payees" });
+  text(s, "Live app today: statement upload and the payee ledger", { x: M, y: 3.85, w: 6.9, h: 0.3, fontSize: 11,
     italic: true, color: C.accent6, objectName: "dashboard caption" });
   const colors = { done: C.accent1, next: C.accent3, todo: "C9D3D1" };
   const labels = { done: "Done", next: "Next", todo: "Planned" };
@@ -239,7 +257,7 @@ pres.addSection({ title: "How it works" });
   });
   const done = status.phases.filter((p) => p.status === "done").length;
   stat(s, { x: M, y: 4.45, w: 3.2, big: `${done}/${status.phases.length}`, small: "build phases complete", color: C.accent1, name: "progress" });
-  stat(s, { x: 3.95, y: 4.45, w: 3.5, big: "257", small: "transactions in the demo dataset, plus 6 invoices", color: C.accent4, name: "dataset" });
+  stat(s, { x: 3.95, y: 4.45, w: 3.5, big: "265", small: "transactions in the demo dataset, plus 6 invoices", color: C.accent4, name: "dataset" });
   s.addNotes("This slide is regenerated at the end of every phase from deck/status.json and fresh screenshots.");
 }
 {

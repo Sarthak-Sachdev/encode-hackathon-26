@@ -66,7 +66,7 @@ Settings: MP4 (H.264), 1080p, 30 fps. Record a few seconds of silence first to c
 | Time | On screen | Say |
 |---|---|---|
 | 0:00 | Title slide | The hook: one fake "we've changed banks" email costs a small studio thousands. |
-| 0:30 | Upload the statement CSV | "This is Northwind Studio's real-world-messy bank export." |
+| 0:30 | Upload Statement → drop `sample-data/statements/northwind_2026H2.csv` | "This is Northwind Studio's real-world-messy bank export." |
 | 0:45 | Dashboard / Spend Audit | £755/month on 23 subscriptions, 2 breached vendors, 2 price rises, 5 likely-unused tools (~£980/year). |
 | 1:05 | Breached vendor → Draft GDPR deletion | "One click, and the request to delete our data is ready." |
 | 1:20 | Payees → Acme Print Ltd | "We've paid Acme every month, always to the same account." |

@@ -23,4 +23,4 @@ def test_llm_falls_back_when_disabled():
 
 def test_demo_reset():
     with TestClient(app) as client:
-        assert client.post("/api/demo/reset").json() == {"status": "reset"}
+        assert client.post("/api/demo/reset", params={"load": "false"}).json()["status"] == "reset"
