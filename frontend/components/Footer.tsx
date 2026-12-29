@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BackendStatus } from "@/components/BackendStatus";
 import { api } from "@/lib/api";
 
 export function Footer() {
@@ -25,11 +26,16 @@ export function Footer() {
   }
 
   return (
-    <footer className="mt-12 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-500">
-      <p>Your files are processed for you only. Account numbers are masked before AI processing.</p>
-      <button onClick={resetDemo} disabled={busy} className="text-slate-300 hover:text-slate-500">
-        {busy ? "Resetting…" : "Reset demo"}
-      </button>
+    <footer className="mt-16 border-t border-rule">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-6 text-xs text-ink-3 md:flex-row md:items-center md:justify-between md:px-10">
+        <p>Your files are processed for you only. Account numbers are masked before AI processing.</p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <BackendStatus />
+          <button onClick={resetDemo} disabled={busy} className="underline-offset-2 hover:text-ink hover:underline">
+            {busy ? "Resetting…" : "Reset demo"}
+          </button>
+        </div>
+      </div>
     </footer>
   );
 }
