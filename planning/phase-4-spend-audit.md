@@ -19,12 +19,12 @@
 - [x] Match payees against `breaches.json` by canonical name and domain (fuzzy)
 - [x] Flag with breach date and data types exposed
 - [x] Message: *"VendorX reported a breach on 2026-09-14 exposing emails and payment card data. Consider replacing the card used with this vendor."*
-- [ ] Optional stretch (not done): use the HaveIBeenPwned public breach list API if network access allows, and fall back to the local file
+- [x] Optional stretch: the HaveIBeenPwned public breach list (`BREACH_SOURCE=hibp`, off by default so the demo stays deterministic). It adds verified breaches from the last 2 years to the local file, and falls back to the local file, with a logged reason, if HIBP can't be reached. Checked live on 2026-12-29: 166 of 1,067 HIBP breaches kept; on the demo data it also flags Vimeo (real HIBP breach, 2026-04-28, email addresses and names), so the breached count becomes 3
 
 ### 4.4 "Likely unused" detection
 For an MVP there's no usage data, so combine heuristics with user input:
 - [x] Heuristic suggestions (`audit/unused.py`): a tool whose job is already in a suite you pay for (Zoom → Google Meet, Dropbox → Google Drive in Google Workspace), and charges that started after a £1 trial (Loom, Grammarly, Typeform; the demo data gained these trial charges in `generate.py`). "Small steady charge with no related activity" is not built: the statement has no activity signal to check
-- [x] LLM-assisted **overlap detection**: send the list of SaaS names and get back groups of overlapping tools with a one-line reason. Shown as a suggestion only (the rules decide "likely unused"); falls back to the rule table. Tested with a mock: the live call has not been run (no API key in the build sandbox)
+- [x] LLM-assisted **overlap detection**: send the list of SaaS names and get back groups of overlapping tools with a one-line reason. Shown as a suggestion only (the rules decide "likely unused"); falls back to the rule table. Tested with a mock here (a Claude API key can't be used from the build sandbox); `make check-llm` now runs this and every other AI step for real and says "live AI" or "FALLBACK" for each: run it on a machine with the key
 - [x] User toggle: **Used / Not used** per subscription (persisted with `PATCH`)
 
 ### 4.5 Summary endpoint

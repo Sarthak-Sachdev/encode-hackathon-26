@@ -33,7 +33,7 @@ rule-based fallback and the demo still works end to end.
 ## 2. Before every take (pre-flight checklist)
 
 - [ ] `git pull` to get the latest code, then `make setup` if dependencies changed
-- [ ] `make check-llm` prints `"source": "llm"` (or you've decided to record offline)
+- [ ] `make check-llm` ends with "All AI steps ran live." (every line says `live AI`), or you've decided to record offline
 - [ ] `make demo` (resets the database to a clean state and starts both servers)
 - [ ] Open http://localhost:3000. The Dashboard shows **Backend: OK**.
 - [ ] Do a full dry run, then `make demo` again so the recorded take starts clean
