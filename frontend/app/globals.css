@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* Ledger design tokens. Source of truth: /DESIGN.md (it wins over any component default). */
 @theme inline {

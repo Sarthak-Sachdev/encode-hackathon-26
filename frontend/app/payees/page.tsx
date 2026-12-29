@@ -2,10 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CategoryBadge } from "@/components/CategoryBadge";
+import { Search } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
+import { ErrorNote, PageHeader, PageSkeleton } from "@/components/Page";
 import { PayeeDrawer } from "@/components/PayeeDrawer";
+import { Tag } from "@/components/Risk";
+import { Segmented } from "@/components/Segmented";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api, money, shortDate, type Payee } from "@/lib/api";
+import { categoryLabel } from "@/lib/categories";
 
 const FILTERS = [
   { key: "all", label: "All" },
@@ -15,11 +21,15 @@ const FILTERS = [
   { key: "utility", label: "Utilities" },
   { key: "income", label: "Income" },
 ] as const;
+type FilterKey = (typeof FILTERS)[number]["key"];
+
+const matches = (p: Payee, f: FilterKey) => (f === "all" ? true : f === "recurring" ? p.is_recurring : p.category === f);
 
 export default function PayeesPage() {
   const [payees, setPayees] = useState<Payee[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
+  const [filter, setFilter] = useState<FilterKey>("all");
+  const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -28,83 +38,110 @@ export default function PayeesPage() {
       .catch((e) => setError(String(e.message ?? e)));
   }, []);
 
-  if (error) return <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>;
-  if (!payees) return <p className="text-slate-500">Loading payees…</p>;
+  if (error)
+    return (
+      <div>
+        <PageHeader title="Payees" />
+        <div className="mt-6">
+          <ErrorNote>{error}</ErrorNote>
+        </div>
+      </div>
+    );
+  if (!payees) return <PageSkeleton label="Loading payees…" />;
   if (payees.length === 0) {
     return (
       <div>
-        <h1 className="text-2xl font-bold">Payees</h1>
+        <PageHeader title="Payees">Everyone the business pays, merged from your bank statements.</PageHeader>
         <EmptyState>No payees yet. A CSV export from your business bank builds the ledger of everyone you pay.</EmptyState>
       </div>
     );
   }
 
-  const shown = payees.filter((p) =>
-    filter === "all" ? true : filter === "recurring" ? p.is_recurring : p.category === filter,
-  );
+  const q = query.trim().toLowerCase();
+  const shown = payees.filter((p) => matches(p, filter) && (!q || p.canonical_name.toLowerCase().includes(q)));
   const recurring = payees.filter((p) => p.is_recurring && p.category !== "income").length;
+  const from = payees.reduce((a, p) => (p.first_seen < a ? p.first_seen : a), payees[0].first_seen);
+  const to = payees.reduce((a, p) => (p.last_seen > a ? p.last_seen : a), payees[0].last_seen);
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold">Payees</h1>
-          <p className="mt-1 text-slate-600">
-            {payees.length} payees · {recurring} recurring charges · from{" "}
-            {shortDate(payees.reduce((a, p) => (p.first_seen < a ? p.first_seen : a), payees[0].first_seen))} to{" "}
-            {shortDate(payees.reduce((a, p) => (p.last_seen > a ? p.last_seen : a), payees[0].last_seen))}
-          </p>
+      <PageHeader
+        title="Payees"
+        action={
+          <Link href="/upload" className="text-sm font-medium underline underline-offset-4 hover:no-underline">
+            Upload another statement
+          </Link>
+        }
+      >
+        {payees.length} payees · {recurring} recurring charges · from {shortDate(from)} to {shortDate(to)}
+      </PageHeader>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <Segmented
+            label="Show"
+            value={filter}
+            onSelect={setFilter}
+            options={FILTERS.map((f) => ({
+              key: f.key,
+              label: (
+                <>
+                  {f.label} <span className="font-mono text-ink-3">{payees.filter((p) => matches(p, f.key)).length}</span>
+                </>
+              ),
+            }))}
+          />
         </div>
-        <Link href="/upload" className="text-sm font-medium text-emerald-700 hover:underline">
-          Upload another statement
-        </Link>
+        <label className="relative w-full sm:w-64">
+          <span className="sr-only">Search payees</span>
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+          <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search payees" className="bg-sheet pl-8" />
+        </label>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <button
-            key={f.key}
-            onClick={() => setFilter(f.key)}
-            className={`rounded-full px-3 py-1 text-sm ${
-              filter === f.key ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              <th className="px-4 py-2">Payee</th>
-              <th className="px-4 py-2">Category</th>
-              <th className="px-4 py-2 text-right">Payments</th>
-              <th className="px-4 py-2 text-right">Typical amount</th>
-              <th className="px-4 py-2">Cadence</th>
-              <th className="px-4 py-2">Last seen</th>
-              <th className="px-4 py-2">Known bank account</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
+      <div className="mt-4 border-t-2 border-ink">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Payee</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead className="text-right">Payments</TableHead>
+              <TableHead className="text-right">Typical amount</TableHead>
+              <TableHead>Cadence</TableHead>
+              <TableHead>Last seen</TableHead>
+              <TableHead>Known bank account</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {shown.map((p) => (
-              <tr key={p.id} onClick={() => setOpenId(p.id)} className="cursor-pointer hover:bg-emerald-50/50">
-                <td className="px-4 py-2 font-medium text-slate-900">{p.canonical_name}</td>
-                <td className="px-4 py-2">
-                  <CategoryBadge category={p.category} />
-                </td>
-                <td className="px-4 py-2 text-right tabular-nums">{p.txn_count}</td>
-                <td className="px-4 py-2 text-right tabular-nums">{money(p.typical_amount)}</td>
-                <td className="px-4 py-2 capitalize text-slate-600">{p.cadence ?? "—"}</td>
-                <td className="px-4 py-2 text-slate-600">{shortDate(p.last_seen)}</td>
-                <td className="px-4 py-2 font-mono text-xs text-slate-600">
+              <TableRow key={p.id} onClick={() => setOpenId(p.id)} className="cursor-pointer">
+                <TableCell className="font-medium">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenId(p.id);
+                    }}
+                    className="text-left underline-offset-2 hover:underline"
+                  >
+                    {p.canonical_name}
+                  </button>
+                </TableCell>
+                <TableCell>
+                  <Tag>{categoryLabel(p.category)}</Tag>
+                </TableCell>
+                <TableCell className="text-right font-mono tabular-nums">{p.txn_count}</TableCell>
+                <TableCell className="text-right font-mono tabular-nums">{money(p.typical_amount)}</TableCell>
+                <TableCell className="text-ink-2 capitalize">{p.cadence ?? "—"}</TableCell>
+                <TableCell className="font-mono text-ink-2">{shortDate(p.last_seen)}</TableCell>
+                <TableCell className="font-mono text-xs text-ink-2">
                   {p.known_bank_accounts.map((a) => `${a.sort_code} ****${a.acct_last4}`).join(", ") || "—"}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
+        {shown.length === 0 && <p className="border-b border-rule py-6 text-ink-2">No payees match “{query}”.</p>}
       </div>
 
       {openId !== null && <PayeeDrawer id={openId} onClose={() => setOpenId(null)} />}

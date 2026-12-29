@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Loader2, OctagonX, TriangleAlert } from "lucide-react";
+import { ErrorNote } from "@/components/Page";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import { api, type DraftedEmail, type DraftRequest } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 const TITLES: Record<DraftRequest["type"], string> = {
   verify_supplier: "Verify with the supplier",
@@ -66,118 +74,116 @@ export function DraftModal({ request, title, onClose }: { request: DraftRequest;
     });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/30 p-2 sm:p-6" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-label={TITLES[request.type]}
-        className="w-full max-w-3xl rounded-xl bg-white p-4 shadow-xl sm:p-6"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{TITLES[request.type]}</p>
-            <h2 className="text-xl font-bold text-slate-900">{title}</h2>
-          </div>
-          <button onClick={onClose} className="text-xl text-slate-400 hover:text-slate-600" aria-label="Close">
-            ×
-          </button>
-        </div>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-4xl" aria-describedby={undefined}>
+        <DialogHeader className="border-b-2 border-ink px-5 pt-5 pb-4 text-left sm:px-6">
+          <p className="text-sm text-ink-3">{TITLES[request.type]}</p>
+          <DialogTitle className="pr-8 font-serif text-[1.6rem] leading-tight font-semibold">{title}</DialogTitle>
+        </DialogHeader>
 
-        {error && <p className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-        {!draft && !error && <p className="mt-4 text-slate-500">Drafting…</p>}
-
-        {draft && (
-          <div className="mt-4 grid gap-6 md:grid-cols-[1fr_15rem]">
-            <div className="space-y-3">
-              <label className="block text-sm">
-                <span className="font-medium text-slate-700">To</span>
-                <input
-                  value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                  placeholder="Add the address yourself"
-                  className={`mt-1 w-full rounded-md border px-3 py-2 font-mono text-sm ${blocked ? "border-red-500 bg-red-50" : "border-slate-300"}`}
-                />
-                <span className="mt-1 block text-xs text-slate-500">{draft.to_note}</span>
-                {blocked && (
-                  <span className="mt-1 block text-sm font-medium text-red-700" role="alert">
-                    {blocked} is where the suspicious invoice came from. Don&apos;t reply to it: use the address in
-                    your own records.
-                  </span>
-                )}
-              </label>
-              <label className="block text-sm">
-                <span className="font-medium text-slate-700">Subject</span>
-                <input
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="font-medium text-slate-700">Message</span>
-                <textarea
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  rows={16}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm leading-relaxed"
-                />
-              </label>
-              {toFill.length > 0 && (
-                <p className="text-sm text-amber-800">
-                  Fill in before sending:{" "}
-                  {toFill.map((p) => (
-                    <code key={p} className="mr-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs">
-                      {p}
-                    </code>
-                  ))}
-                </p>
-              )}
-              <div className="flex flex-wrap items-center gap-3">
-                {blocked ? (
-                  <span className="cursor-not-allowed rounded-md bg-slate-300 px-4 py-2 text-sm font-medium text-white">
-                    Open in email app
-                  </span>
-                ) : (
-                  <a href={mailto} className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
-                    Open in email app
-                  </a>
-                )}
-                <button
-                  onClick={copy}
-                  disabled={!!blocked}
-                  className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                >
-                  Copy email
-                </button>
-                {copied && <span className="text-sm text-slate-600">{copied}</span>}
-              </div>
-              <p className="text-xs text-slate-500">
-                PayeeGuard never sends anything: you check the email and send it yourself.{" "}
-                {draft.source === "llm" ? "Wording by AI, fact-checked against your data." : "Written from a template."}
+        <div className="px-5 py-5 sm:px-6">
+          {error && <ErrorNote>{error}</ErrorNote>}
+          {!draft && !error && (
+            <div className="space-y-3" aria-busy="true">
+              <p className="flex items-center gap-2 text-sm text-ink-2">
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Drafting the email…
               </p>
-              {draft.notes.map((n) => (
-                <p key={n} className="text-xs text-slate-500">
-                  {n}
-                </p>
-              ))}
+              <Skeleton className="h-9 w-full bg-sunken" />
+              <Skeleton className="h-48 w-full bg-sunken" />
             </div>
+          )}
 
-            <div>
-              <p className="text-sm font-semibold text-slate-700">Checklist</p>
-              <ul className="mt-2 space-y-2">
-                {draft.checklist.map((c, i) => (
-                  <li key={c}>
-                    <label className="flex items-start gap-2 text-sm text-slate-700">
-                      <input type="checkbox" checked={done.has(i)} onChange={() => toggle(i)} className="mt-1" />
-                      <span className={done.has(i) ? "text-slate-400 line-through" : ""}>{c}</span>
-                    </label>
-                  </li>
+          {draft && (
+            <div className="grid gap-8 md:grid-cols-[15rem_minmax(0,1fr)]">
+              <section aria-labelledby="checklist-title" className="md:border-r md:border-rule md:pr-6">
+                <h3 id="checklist-title" className="font-serif text-lg font-semibold">
+                  Checklist
+                </h3>
+                <p className="mt-1 text-sm text-ink-3">Before you send it</p>
+                <ul className="mt-3 space-y-3">
+                  {draft.checklist.map((c, i) => (
+                    <li key={c}>
+                      <label className="flex items-start gap-2.5 text-sm leading-snug">
+                        <input type="checkbox" checked={done.has(i)} onChange={() => toggle(i)} className="mt-0.5 size-4 shrink-0 accent-ink" />
+                        <span className={done.has(i) ? "text-ink-3 line-through" : ""}>{c}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <div className="space-y-4">
+                <label className="block text-sm">
+                  <span className="font-medium">To</span>
+                  <Input
+                    value={to}
+                    onChange={(e) => setTo(e.target.value)}
+                    placeholder="Add the address yourself"
+                    aria-invalid={!!blocked}
+                    className={cn("mt-1 bg-sheet font-mono", blocked && "border-risk bg-risk-tint")}
+                  />
+                  <span className="mt-1 block text-xs text-ink-3">{draft.to_note}</span>
+                  {blocked && (
+                    <span className="mt-2 flex gap-2 text-sm font-medium text-risk" role="alert">
+                      <OctagonX className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        {blocked} is where the suspicious invoice came from. Don&apos;t reply to it: use the address in your own records.
+                      </span>
+                    </span>
+                  )}
+                </label>
+                <label className="block text-sm">
+                  <span className="font-medium">Subject</span>
+                  <Input value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-1 bg-sheet" />
+                </label>
+                <label className="block text-sm">
+                  <span className="font-medium">Message</span>
+                  <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={12} className="mt-1 bg-sheet leading-relaxed" />
+                </label>
+                {toFill.length > 0 && (
+                  <p className="flex flex-wrap items-center gap-1.5 text-sm text-caution">
+                    <TriangleAlert className="size-4" aria-hidden="true" />
+                    Fill in before sending:
+                    {toFill.map((p) => (
+                      <code key={p} className="rounded-xs bg-caution-tint px-1.5 py-0.5 font-mono text-xs">
+                        {p}
+                      </code>
+                    ))}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  {blocked ? (
+                    <Button size="lg" disabled>
+                      Open in email app
+                    </Button>
+                  ) : (
+                    <Button size="lg" asChild>
+                      <a href={mailto}>Open in email app</a>
+                    </Button>
+                  )}
+                  <Button size="lg" variant="outline" onClick={copy} disabled={!!blocked}>
+                    Copy email
+                  </Button>
+                  {copied && (
+                    <span className="text-sm text-ink-2" role="status">
+                      {copied}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs leading-relaxed text-ink-3">
+                  PayeeGuard never sends anything: you check the email and send it yourself.{" "}
+                  {draft.source === "llm" ? "Wording by AI, fact-checked against your data." : "Written from a template."}
+                </p>
+                {draft.notes.map((n) => (
+                  <p key={n} className="text-xs text-ink-3">
+                    {n}
+                  </p>
                 ))}
-              </ul>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
-    </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
