@@ -12,6 +12,22 @@ What that does:
 2. `sketches/render.mjs` draws Excalidraw-style diagrams (rough.js + Caveat font) into `assets/sketch-*.png`.
 3. `build.js` assembles the slides with pptxgenjs, including speaker notes.
 
+## What the judges require (Encode hackathon)
+Evaluation is online (Google Meet) from **30 Dec 2026, 10:00 PM**: **5 min presentation + 3 min Q&A**.
+The PPT is submitted through the submission form, and must cover:
+1. Problem and proposed solution → slides 2–4
+2. Key features and functionalities → slides 5–6
+3. Tech stack and technical implementation → slide 7
+4. Practical feasibility and real-world applications → slide 8
+5. Operating costs, API charges or subscription costs → slide 8 (upper estimates; swap in measured
+   costs from the Claude Console usage page: the `rows` table in `build.js`, marked with a comment)
+6. Scalability, future scope and development plans → slide 9
+7. Individual roles and contributions → slide 10 (solo build)
+
+Judging: originality and innovation; technical implementation; UI/UX; practical utility and impact.
+Submission also needs: GitHub link, demo video (`docs/DEMO_RECORDING.md`), project description; a live link is optional.
+Speaker notes carry the timing for each slide (total 5:00). Keep it at about 11 slides.
+
 ## At the end of each phase
 - Update `status.json` (the progress slide reads it).
 - Add the new screen to `SHOTS` in `capture.mjs`.
