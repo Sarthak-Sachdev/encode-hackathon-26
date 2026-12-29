@@ -67,8 +67,8 @@ export default function Dashboard() {
       tone: "text-risk",
       word: "Don't pay",
       text: `${i.supplier_name ?? i.file_name} ${i.invoice_number ?? ""}, ${i.amount != null ? money(i.amount) : ""}: high risk. Verify with the supplier before paying.`,
-      href: "/invoices",
-      cta: "Open Invoice Check",
+      href: `/invoices?open=${i.id}`,
+      cta: "Open this invoice",
     })),
     ...(summary.breached_count
       ? [
@@ -87,8 +87,8 @@ export default function Dashboard() {
       tone: "text-caution",
       word: "Check first",
       text: `${i.supplier_name ?? i.file_name} ${i.invoice_number ?? ""}: one thing looks unusual. Worth a quick check.`,
-      href: "/invoices",
-      cta: "Open Invoice Check",
+      href: `/invoices?open=${i.id}`,
+      cta: "Open this invoice",
     })),
     ...(summary.price_rise_count
       ? [

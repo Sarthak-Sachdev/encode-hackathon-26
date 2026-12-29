@@ -23,16 +23,24 @@ export default function InvoiceCheckPage() {
   const [result, setResult] = useState<InvoiceResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<InvoiceRow[] | null>(null);
+  const [historyError, setHistoryError] = useState(false);
 
   const loadHistory = () =>
     api<InvoiceRow[]>("/api/invoices")
-      .then(setHistory)
+      .then((rows) => {
+        setHistory(rows);
+        setHistoryError(false);
+      })
       .catch((e) => {
         console.error("Could not load checked invoices", e);
         setHistory([]);
+        setHistoryError(true);
       });
   useEffect(() => {
     loadHistory();
+    // Deep link from the Dashboard: /invoices?open=<id> shows that invoice's result.
+    const id = Number(new URLSearchParams(window.location.search).get("open"));
+    if (id) open(id);
   }, []);
 
   // Drop the PDF and (optionally) the .eml it came with, together or one at a time.
@@ -251,6 +259,8 @@ export default function InvoiceCheckPage() {
             <Skeleton className="h-10 w-full bg-sunken" />
             <Skeleton className="h-10 w-full bg-sunken" />
           </div>
+        ) : historyError ? (
+          <p className="mt-3 text-ink-2">Couldn&apos;t load your checked invoices. Is the backend running? Reload the page to try again.</p>
         ) : history.length === 0 ? (
           <p className="mt-3 text-ink-2">None yet. Each invoice you check is kept here with its verdict.</p>
         ) : (

@@ -22,7 +22,10 @@ export function TopNav() {
           <Logo />
           <span className="font-serif text-xl font-semibold tracking-tight">PayeeGuard</span>
         </Link>
-        <nav aria-label="Main" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+        <nav
+          aria-label="Main"
+          className="-mx-4 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,black_85%,transparent)] md:mx-0 md:px-0 md:[mask-image:none]"
+        >
           <ul className="flex gap-1 md:gap-6">
             {NAV.map((item) => {
               const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
