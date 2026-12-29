@@ -28,13 +28,13 @@
 ### 3.3 Supplier matching
 - [ ] Match `supplier_name` → `Payee` using fuzzy name match ≥ 85 **or** a known domain match
 - [ ] Store `matched_payee_id` (null if new supplier)
-- [ ] Show in the UI: "Matched to **Acme Print Ltd** (14 previous payments)"
+- [ ] Show in the UI: "Matched to **Acme Print Ltd** (6 previous payments)"
 
 ### 3.4 Risk rules (`invoice/risk_rules.py`)
 Implement the rules from [01-architecture.md](01-architecture.md#risk-engine-design). Each rule is a pure function `(invoice, payee, ledger) → Flag | None`.
 
 - [ ] `BANK_DETAILS_CHANGED` (**High**): compare against `payee.known_bank_accounts`
-  - Message: *"Bank details differ from the 14 previous payments to Acme Print Ltd (previously sort code 20-45-77, now 04-00-04)."*
+  - Message: *"Bank details differ from the 6 previous payments to Acme Print Ltd (previously sort code 20-45-77, now 04-00-75)."*
 - [ ] `LOOKALIKE_DOMAIN` (**High**):
   - Levenshtein ≤ 2 vs known domains
   - Hyphen/TLD tricks: `acme.co.uk` vs `acme-prints.co.uk`, `acme.com`, `acme.co`

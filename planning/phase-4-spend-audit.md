@@ -44,7 +44,7 @@ For an MVP there's no usage data, so combine heuristics with user input:
 
 ### 4.7 Dashboard (home)
 - [ ] Combine both halves: Spend Audit headline cards + "Recent invoice checks" with verdict badges
-- [ ] A single **"Money-out risk"** summary line, e.g. *"2 risky vendors, 1 suspicious invoice, £1,157/yr potential savings"*
+- [ ] A single **"Money-out risk"** summary line, e.g. *"2 risky vendors, 1 suspicious invoice, £981/yr potential savings"*
 
 ### 4.8 Tests
 - [ ] Subscription count, monthly total, and the price-rise, breached and unused lists match `expected.json`

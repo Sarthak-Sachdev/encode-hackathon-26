@@ -46,6 +46,7 @@ backend/       FastAPI + SQLite + Claude API (Python)
 frontend/      Next.js + TypeScript + Tailwind
 sample-data/   generate.py and the generated demo files (all fictional)
 docs/          DEMO_RECORDING.md
+deck/          evaluator deck: PayeeGuard.pptx, rebuilt every phase (make deck)
 CLAUDE.md      how AI coding agents work in this repo (the GPAM stack)
 ```
 

@@ -22,3 +22,7 @@ recordings/
 !docs/*.mp4
 
 .DS_Store
+
+# Deck build
+deck/capture.db
+deck/sketches/_page.html
