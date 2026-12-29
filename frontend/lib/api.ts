@@ -63,3 +63,58 @@ export const money = (n: number) => GBP.format(n);
 
 export const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+export type Verdict = "safe" | "caution" | "high_risk";
+
+export type Flag = {
+  rule_id: string;
+  severity: "low" | "medium" | "high";
+  points: number;
+  message: string;
+  evidence: { previously?: string; this_invoice?: string };
+};
+
+export type Invoice = {
+  id: number;
+  uploaded_at: string;
+  file_name: string | null;
+  sender_email: string | null;
+  sender_domain: string | null;
+  reply_to: string | null;
+  email_subject: string;
+  supplier_name: string | null;
+  invoice_number: string | null;
+  issue_date: string | null;
+  due_date: string | null;
+  amount: number | null;
+  bank_sort_code: string | null;
+  bank_account_masked: string | null;
+  extraction_source: "llm" | "fallback";
+  verified: boolean;
+};
+
+export type InvoiceResult = {
+  invoice: Invoice;
+  assessment: { verdict: Verdict; score: number; flags: Flag[] };
+  summary: string;
+  matched_payee: {
+    id: number;
+    canonical_name: string;
+    txn_count: number;
+    category: string;
+    typical_amount: number | null;
+    known_domains: string[];
+    known_bank_accounts: BankAccount[];
+  } | null;
+};
+
+export type InvoiceRow = {
+  id: number;
+  file_name: string | null;
+  supplier_name: string | null;
+  invoice_number: string | null;
+  amount: number | null;
+  uploaded_at: string;
+  verified: boolean;
+  verdict: Verdict | null;
+};

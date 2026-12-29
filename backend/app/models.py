@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from sqlalchemy import JSON, Column
@@ -49,11 +49,13 @@ class MerchantCache(SQLModel, table=True):
 
 class Invoice(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    uploaded_at: datetime = Field(default_factory=datetime.utcnow)
+    uploaded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     file_name: Optional[str] = None
     sender_email: Optional[str] = None
     sender_domain: Optional[str] = None
     reply_to: Optional[str] = None
+    email_subject: str = ""
+    email_text: str = ""  # body of the email it came with, account numbers masked
     supplier_name: Optional[str] = None
     invoice_number: Optional[str] = None
     issue_date: Optional[date] = None
@@ -63,7 +65,8 @@ class Invoice(SQLModel, table=True):
     bank_sort_code: Optional[str] = None
     bank_account_masked: Optional[str] = None
     iban_masked: Optional[str] = None
-    raw_text: str = ""
+    raw_text: str = ""  # account numbers masked
+    extraction_source: str = "fallback"  # llm / fallback
     matched_payee_id: Optional[int] = Field(default=None, foreign_key="payee.id")
     verified: bool = False
 
@@ -85,4 +88,4 @@ class DraftAction(SQLModel, table=True):
     to: Optional[str] = None
     subject: str
     body: str
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

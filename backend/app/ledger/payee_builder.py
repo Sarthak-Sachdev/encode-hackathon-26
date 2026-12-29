@@ -16,7 +16,7 @@ from sqlmodel import Session, select
 from app.config import REPO_ROOT
 from app.ledger.normaliser import Label, normalise
 from app.ledger.recurring import detect_recurring
-from app.models import Payee, Transaction
+from app.models import Invoice, Payee, Transaction
 
 # The demo's supplier list: in the real product this comes from the accounting system
 # or from past invoices (Phase 3.5). Matched on sort code + last 4 digits only.
@@ -64,8 +64,9 @@ def rebuild_ledger(session: Session) -> Counter:
             category_of[label.canonical_name] = label.category if t.direction == "out" else "income"
 
     existing = {p.canonical_name: p for p in session.exec(select(Payee)).all()}
+    referenced = set(session.exec(select(Invoice.matched_payee_id)).all())
     for name, payee in existing.items():
-        if name not in groups:
+        if name not in groups and payee.id not in referenced:  # keep suppliers learned from invoices
             session.delete(payee)
     for name, ts in groups.items():
         payee = existing.get(name) or Payee(canonical_name=name)
@@ -84,7 +85,10 @@ def rebuild_ledger(session: Session) -> Counter:
         )
         payee.is_recurring, payee.cadence, payee.next_expected_date = cadence is not None, cadence, next_date
         accounts = sorted({a for t in ts if (a := _account(t))})
-        payee.known_bank_accounts = [{"sort_code": sc, "acct_last4": last4} for sc, last4 in accounts]
+        # Accounts confirmed through "Mark as verified" on an invoice are kept, not just the statement's.
+        verified = [a for a in (payee.known_bank_accounts or [])
+                    if a.get("source") == "verified_invoice" and (a["sort_code"], a["acct_last4"]) not in accounts]
+        payee.known_bank_accounts = [{"sort_code": sc, "acct_last4": last4} for sc, last4 in accounts] + verified
         domains = list(payee.known_domains or [])
         for acct in accounts:
             if acct in suppliers and suppliers[acct]["domain"] not in domains:
