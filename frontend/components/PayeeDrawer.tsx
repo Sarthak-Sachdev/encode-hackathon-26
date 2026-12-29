@@ -8,9 +8,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { api, money, shortDate, type PayeeDetail } from "@/lib/api";
 import { categoryLabel } from "@/lib/categories";
 import { cn } from "@/lib/utils";
+import { useRestoreFocus } from "@/lib/useRestoreFocus";
 
 /** The payee's page in the ledger: what we know about them, and every payment. */
 export function PayeeDrawer({ id, onClose }: { id: number; onClose: () => void }) {
+  useRestoreFocus();
   const [payee, setPayee] = useState<PayeeDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 

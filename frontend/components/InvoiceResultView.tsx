@@ -110,13 +110,15 @@ export function InvoiceResultView({ result, onChange }: { result: InvoiceResult;
         </div>
 
         {assessment.verdict !== "safe" && (
-          <Button size="lg" onClick={() => setVerifying(true)} className="h-auto w-full justify-between py-3 text-left whitespace-normal" aria-label="Verify with supplier">
-            <span>
-              <span className="block text-[0.95rem]">Verify with supplier</span>
-              <span className="block text-xs font-normal opacity-80">Drafts an email to {supplier} at the address in your records</span>
-            </span>
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Button>
+          <div>
+            <Button size="lg" onClick={() => setVerifying(true)} aria-describedby="verify-note" className="h-11 w-full justify-between text-[0.95rem]">
+              Verify with supplier
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Button>
+            <p id="verify-note" className="mt-1.5 text-xs text-ink-2">
+              Drafts an email to {supplier} at the address in your records
+            </p>
+          </div>
         )}
         {assessment.verdict !== "high_risk" && !invoice.verified && (
           <Button variant="outline" size="lg" onClick={() => post(`/api/invoices/${invoice.id}/verify`)} disabled={busy} className="w-full">

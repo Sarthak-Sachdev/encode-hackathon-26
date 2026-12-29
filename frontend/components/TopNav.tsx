@@ -18,7 +18,7 @@ export function TopNav() {
   return (
     <header className="border-b border-rule bg-paper">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:gap-10 md:px-10 md:py-0">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5 md:py-4" aria-label="PayeeGuard, Dashboard">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 md:py-4">
           <Logo />
           <span className="font-serif text-xl font-semibold tracking-tight">PayeeGuard</span>
         </Link>

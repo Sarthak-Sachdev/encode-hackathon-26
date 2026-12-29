@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api, type DraftedEmail, type DraftRequest } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useRestoreFocus } from "@/lib/useRestoreFocus";
 
 const TITLES: Record<DraftRequest["type"], string> = {
   verify_supplier: "Verify with the supplier",
@@ -22,6 +23,7 @@ const placeholders = (text: string) => [...new Set(text.match(/\{\{\w+\}\}/g) ??
 
 /** Draft an email for the user to check, edit and send themselves. Nothing is sent from the app. */
 export function DraftModal({ request, title, onClose }: { request: DraftRequest; title: string; onClose: () => void }) {
+  useRestoreFocus();
   const [draft, setDraft] = useState<DraftedEmail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [to, setTo] = useState("");
