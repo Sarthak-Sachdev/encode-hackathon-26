@@ -6,7 +6,7 @@
 ## Tasks
 
 ### 4.1 Subscription derivation (`audit/subscriptions.py`)
-- [ ] Recurring payees (from Phase 2) with category `saas`/`utility`/`other` → `Subscription`
+- [ ] Recurring payees (from Phase 2) with category `saas` → `Subscription` (utilities are shown in their own small section, not counted as subscriptions; this matches `expected.json`)
 - [ ] `monthly_cost` normalised (annual ÷ 12, weekly × 52 ÷ 12)
 - [ ] Exclude payroll, rent, tax and income
 

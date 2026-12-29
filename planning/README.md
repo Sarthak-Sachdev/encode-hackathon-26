@@ -17,6 +17,7 @@ Hackathon track: **Open Innovation**. Domains covered: Finance & FinTech · Cybe
 | [phase-4-spend-audit.md](phase-4-spend-audit.md) | Subscription dashboard, price changes, breach flags, unused detection |
 | [phase-5-automated-actions.md](phase-5-automated-actions.md) | AI-drafted verification emails, cancellation & GDPR deletion requests |
 | [phase-6-polish-and-demo.md](phase-6-polish-and-demo.md) | UI polish, edge cases, pitch deck, demo script, rehearsal |
+| [../docs/DEMO_RECORDING.md](../docs/DEMO_RECORDING.md) | How to record the final demo video on your own computer |
 | [phase-7-stretch-goals.md](phase-7-stretch-goals.md) | Only if time remains: email forwarding, Open Banking, WHOIS, etc. |
 
 ## Phase overview
@@ -78,3 +79,4 @@ For 2–3 people: merge Backend + AI/risk, and Frontend + Product.
 - [ ] Upload a fraudulent invoice → red, with ≥3 specific, human-readable reasons
 - [ ] One-click AI-drafted supplier verification email and subscription cancellation/GDPR request
 - [ ] Runs end-to-end on demo data in under 3 minutes, with no manual DB edits
+- [ ] Final demo video recorded on the presenter's own computer ([docs/DEMO_RECORDING.md](../docs/DEMO_RECORDING.md))

@@ -1,0 +1,166 @@
+{
+  "_note": "Ground truth for tests. Subscriptions = recurring payees with category 'saas'. Utilities (BT, British Gas) are recurring but reported separately.",
+  "statement": {
+    "file": "statements/northwind_2026H2.csv",
+    "date_range": [
+      "2026-07-01",
+      "2026-12-28"
+    ],
+    "subscription_count": 23,
+    "subscriptions": [
+      "1Password",
+      "AWS",
+      "Adobe Creative Cloud",
+      "Calendly",
+      "Canva",
+      "CloudNest Backup",
+      "Dropbox",
+      "Figma",
+      "GitHub",
+      "Google Workspace",
+      "Grammarly",
+      "Loom",
+      "Mailchimp",
+      "Microsoft 365",
+      "Miro",
+      "Notion",
+      "PixelVault Stock",
+      "Shutterstock",
+      "Slack",
+      "Typeform",
+      "Vimeo",
+      "Xero",
+      "Zoom"
+    ],
+    "monthly_subscription_spend": 754.77,
+    "price_rises": [
+      {
+        "payee": "Adobe Creative Cloud",
+        "from": 56.98,
+        "to": 79.97,
+        "month": "2026-10"
+      },
+      {
+        "payee": "Slack",
+        "from": 87.75,
+        "to": 105.3,
+        "month": "2026-11"
+      }
+    ],
+    "breached": [
+      "PixelVault Stock",
+      "CloudNest Backup"
+    ],
+    "likely_unused": [
+      "Zoom",
+      "Dropbox",
+      "Loom",
+      "Grammarly",
+      "Typeform"
+    ],
+    "overlaps": {
+      "Zoom": "Google Workspace (Google Meet)",
+      "Dropbox": "Google Workspace (Google Drive)"
+    },
+    "potential_monthly_savings": 81.73,
+    "utilities": [
+      "BT Business Broadband",
+      "British Gas Business"
+    ],
+    "suppliers": [
+      "Acme Print Ltd",
+      "Harbour Office Supplies",
+      "Kestrel IT Support",
+      "Blue Fern Studios",
+      "Lumen Photography"
+    ],
+    "merchant_groups": {
+      "Notion": [
+        "PAYPAL *NOTIONLABS",
+        "NOTION LABS INC SAN FRANCISCO",
+        "CARD 4421 NOTION.SO"
+      ],
+      "AWS": [
+        "AWS EMEA aws.amazon.co",
+        "AMAZON WEB SERVICES EMEA"
+      ]
+    },
+    "must_not_merge": [
+      [
+        "AWS",
+        "Amazon Marketplace"
+      ]
+    ]
+  },
+  "invoices": [
+    {
+      "pdf": "invoices/legit_acme_ACME-2026-037.pdf",
+      "email": "emails/legit_acme_ACME-2026-037.eml",
+      "supplier": "Acme Print Ltd",
+      "invoice_number": "ACME-2026-037",
+      "amount": 1196.4,
+      "sender_domain": "acme.co.uk",
+      "expected_verdict": "safe",
+      "expected_rules": []
+    },
+    {
+      "pdf": "invoices/legit_harbour_HOS-11873.pdf",
+      "email": "emails/legit_harbour_HOS-11873.eml",
+      "supplier": "Harbour Office Supplies",
+      "invoice_number": "HOS-11873",
+      "amount": 185.88,
+      "sender_domain": "harbouroffice.co.uk",
+      "expected_verdict": "safe",
+      "expected_rules": []
+    },
+    {
+      "pdf": "invoices/legit_kestrel_KIT-2026-013.pdf",
+      "email": "emails/legit_kestrel_KIT-2026-013.eml",
+      "supplier": "Kestrel IT Support",
+      "invoice_number": "KIT-2026-013",
+      "amount": 450.0,
+      "sender_domain": "kestrel-it.co.uk",
+      "expected_verdict": "safe",
+      "expected_rules": []
+    },
+    {
+      "pdf": "invoices/fraud_acme_ACME-2026-038.pdf",
+      "email": "emails/fraud_acme_ACME-2026-038.eml",
+      "supplier": "Acme Print Ltd",
+      "invoice_number": "ACME-2026-038",
+      "amount": 1330.8,
+      "sender_domain": "acme-prints.co.uk",
+      "expected_verdict": "high_risk",
+      "expected_rules": [
+        "BANK_DETAILS_CHANGED",
+        "LOOKALIKE_DOMAIN",
+        "URGENCY_LANGUAGE"
+      ]
+    },
+    {
+      "pdf": "invoices/fraud_unknown_GDS-77120.pdf",
+      "email": "emails/fraud_unknown_GDS-77120.eml",
+      "supplier": "Global Domain Services",
+      "invoice_number": "GDS-77120",
+      "amount": 1450.0,
+      "sender_domain": "globaldomain-services.net",
+      "expected_verdict": "caution",
+      "expected_rules": [
+        "NEW_PAYEE_HIGH_VALUE",
+        "URGENCY_LANGUAGE"
+      ]
+    },
+    {
+      "pdf": "invoices/edge_lumen_LP-096.pdf",
+      "email": "emails/edge_lumen_LP-096.eml",
+      "supplier": "Lumen Photography",
+      "invoice_number": "LP-096",
+      "amount": 2376.0,
+      "sender_domain": "lumenphoto.co.uk",
+      "expected_verdict": "caution",
+      "expected_rules": [
+        "AMOUNT_ANOMALY"
+      ]
+    }
+  ]
+}

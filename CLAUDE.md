@@ -1,0 +1,81 @@
+# CLAUDE.md — PayeeGuard
+
+Hackathon MVP (Open Innovation track): catches **fraudulent invoices** (business email
+compromise) and **unseen card billers** (forgotten subscriptions, breached vendors) for small
+businesses, using one shared **payee ledger**. The full plan is in `planning/` — read
+`planning/README.md` first, then the phase file you are working on.
+
+## How we work: the GPAM stack ("four horsemen of AI coding")
+
+Every piece of work goes through four agent-skill packs, one per stage. If a pack is not
+installed in the current session, follow the rules written below anyway: they are the
+point, the slash commands are a convenience.
+
+| | Pack | Stage | Use it for |
+|---|---|---|---|
+| **G** | **gstack** (Garry Tan) | Plan → Review → QA → Ship | Product thinking, plan reviews, code review, shipping |
+| **P** | **pstack** (Lauren Tan / poteto) | Investigate & verify | Rigorous engineering: understand before changing, prove it works |
+| **A** | **AStack**: Andrej Karpathy's coding guidelines | Write code | How code gets written: simple, surgical, goal-driven |
+| **M** | **mstack**: Matt Pocock's skills | Spec & test | Grill the idea, write the PRD/plan, test-driven development |
+
+### G: gstack (installed in this environment)
+- New feature or scope question → `/office-hours` or `/plan-ceo-review` (is this the right thing?).
+- Before coding a phase → `/autoplan` or `/plan-eng-review` (architecture, data flow, edge cases, tests).
+- Before every commit or PR → `/review` on the diff.
+- Shipping → `/gstack-ship`. Destructive commands → `/careful`. Keep edits in one area → `/freeze`.
+
+### P: pstack principles
+- **Investigate before you edit.** Read the code and the phase doc; reproduce a bug before fixing it.
+- **Evidence over assertion.** Never say "done" or "fixed" without running the test, the endpoint or the UI and quoting the result.
+- **Root cause, not symptoms.** No retry-until-green, no swallowing errors silently (fallbacks must log why).
+- **Review your own diff** as a skeptical reviewer would before handing it over.
+
+### A: Karpathy guidelines
+- **Think before coding.** State assumptions; if the request is ambiguous, ask instead of guessing.
+- **Simplicity first.** The smallest code that solves the problem. No speculative abstractions, no unused config.
+- **Surgical changes.** Touch only what the task needs. Don't reformat or "improve" unrelated code.
+- **Goal-driven execution.** Turn each task into a checkable goal (a test, an acceptance criterion from the phase doc) and loop until it passes.
+
+### M: Matt Pocock's skills
+- **Grill the plan** before building: ask the hard questions about the phase until the plan has no gaps.
+- **PRD → plan → tasks:** each phase doc in `planning/` is the PRD; turn it into small vertical slices.
+- **TDD:** write the failing test from the phase's acceptance criteria / `sample-data/expected.json` first, then make it pass.
+
+### The loop for each phase
+1. **Plan:** read the phase doc → grill it (M) → `/plan-eng-review` (G).
+2. **Build:** failing test first (M) → simplest surgical code (A) → run it and show evidence (P).
+3. **Review:** `/review` (G) + self-review against the phase's acceptance criteria (P).
+4. **Ship:** tick the boxes in the phase doc, commit, push.
+
+## Repo layout
+
+```
+planning/      phase-by-phase MVP plan (the source of truth for scope)
+backend/       FastAPI + SQLModel (SQLite) + Claude API         → app/main.py
+frontend/      Next.js 16 (App Router) + TypeScript + Tailwind    → app/
+sample-data/   generate.py → fictional statement CSV, invoice PDFs, emails, expected.json
+docs/          DEMO_RECORDING.md: how to record the final demo video
+```
+
+## Commands
+
+```bash
+make setup         # venv + pip install + npm install + .env
+make dev           # backend :8000 and frontend :3000
+make test          # backend pytest + frontend lint
+make data          # regenerate sample-data/ (deterministic)
+make demo          # clean DB, then run the app (for recording)
+make demo-offline  # same with LLM_DISABLED=1
+make check-llm     # one live AI call to check credentials
+```
+
+## Rules for this codebase
+
+- **The LLM extracts and drafts; rules decide.** Risk verdicts come from deterministic, explainable rules in `backend/app/invoice/`, never from the model.
+- **Every AI call has a fallback.** Use `app/llm/client.py` (`complete_json` / `complete_text`), always passing a non-AI fallback. The app must run end to end with `LLM_DISABLED=1`.
+- **Mask PII before any AI call:** account numbers → last 4 digits.
+- **Claude API:** official `anthropic` Python SDK, model from `settings.llm_model` (default `claude-opus-5-6`); structured output via `messages.parse(output_format=PydanticModel)`; check `stop_reason` before using output.
+- **Next.js 16 differs from older versions.** Read `frontend/AGENTS.md` and the guide in `frontend/node_modules/next/dist/docs/` before writing frontend code.
+- **Demo data is fictional and deterministic.** Change it only in `sample-data/generate.py`, rerun `make data`, and keep `expected.json` and the tests in step. Never put real people, real account numbers, or false claims about real companies in it.
+- **Protect the demo.** Anything that could break the recorded demo (see `docs/DEMO_RECORDING.md`) must be tested with both `make demo` and `make demo-offline`.
+- Secrets live in `.env` only, never committed.
