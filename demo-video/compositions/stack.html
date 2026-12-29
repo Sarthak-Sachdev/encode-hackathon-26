@@ -1,0 +1,129 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      color: #f4f1ea;
+      font-family: "Inter", sans-serif;
+    }
+    #st-head {
+      position: absolute;
+      left: 200px;
+      top: 118px;
+      font-size: 60px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    #st-head .acc {
+      color: #e5483d;
+    }
+    #st-grid {
+      position: absolute;
+      left: 200px;
+      top: 260px;
+      width: 1520px;
+      height: 640px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      border-top: 1px solid rgba(244, 241, 234, 0.25);
+      border-left: 1px solid rgba(244, 241, 234, 0.25);
+    }
+    .st-cell {
+      position: relative;
+      padding: 56px 56px 0 56px;
+      border-right: 1px solid rgba(244, 241, 234, 0.25);
+      border-bottom: 1px solid rgba(244, 241, 234, 0.25);
+    }
+    .st-k {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 30px;
+      color: #b9b4a8;
+      white-space: nowrap;
+    }
+    .st-v {
+      margin-top: 18px;
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .st-s {
+      margin-top: 14px;
+      font-size: 34px;
+      color: #b9b4a8;
+      white-space: nowrap;
+    }
+    .st-xh {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      margin: -15px 0 0 -15px;
+    }
+    .st-xh::before,
+    .st-xh::after {
+      content: "";
+      position: absolute;
+      background: #e5483d;
+    }
+    .st-xh::before {
+      left: 14px;
+      top: 0;
+      width: 2px;
+      height: 30px;
+    }
+    .st-xh::after {
+      top: 14px;
+      left: 0;
+      width: 30px;
+      height: 2px;
+    }
+  </style>
+  <div id="root" data-composition-id="stack" data-width="1920" data-height="1080">
+    <div id="st-head">Built with</div>
+    <div id="st-grid">
+      <div class="st-cell" id="st-c1">
+        <div class="st-k">// frontend</div>
+        <div class="st-v">Next.js 16</div>
+        <div class="st-s">TypeScript · Tailwind</div>
+      </div>
+      <div class="st-cell" id="st-c2">
+        <div class="st-k">// backend</div>
+        <div class="st-v">FastAPI</div>
+        <div class="st-s">SQLModel · SQLite</div>
+      </div>
+      <div class="st-cell" id="st-c3">
+        <div class="st-k">// AI</div>
+        <div class="st-v">Claude API</div>
+        <div class="st-s">reads and drafts</div>
+      </div>
+      <div class="st-cell" id="st-c4">
+        <div class="st-k">// verdicts</div>
+        <div class="st-v">8 rule checks</div>
+        <div class="st-s">decide the verdict</div>
+      </div>
+    </div>
+    <div class="st-xh" id="st-x1" style="left: 200px; top: 260px"></div>
+    <div class="st-xh" id="st-x2" style="left: 960px; top: 580px"></div>
+    <div class="st-xh" id="st-x3" style="left: 1720px; top: 900px"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#st-head", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.1);
+    tl.fromTo("#st-grid", { clipPath: "inset(0px 100% 0px 0px)" }, { clipPath: "inset(0px 0% 0px 0px)", duration: 0.45, ease: "power3.out" }, 0.12);
+    tl.fromTo(
+      ".st-cell > *",
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.35, ease: "expo.out", stagger: 0.035 },
+      0.22,
+    );
+    tl.fromTo(
+      ".st-xh",
+      { opacity: 0, scale: 0.3, rotation: -90 },
+      { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: "expo.out", stagger: 0.08 },
+      0.3,
+    );
+    window.__timelines["stack"] = tl;
+  </script>
+</template>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>PayeeGuard: 10-second demo</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0e0e0c;
+        --ink: #f4f1ea;
+        --ink-2: #b9b4a8;
+        --accent: #e5483d;
+        --guide: rgba(244, 241, 234, 0.14);
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        font-family: "Inter", sans-serif;
+        color: var(--ink);
+      }
+      #bg {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+        z-index: 0;
+      }
+
+      /* Guidelines and crosshairs: one frame that stays across every scene */
+      #guides {
+        z-index: 50;
+        pointer-events: none;
+      }
+      #guides .gl {
+        position: absolute;
+        background: var(--guide);
+      }
+      #guides .gl-h {
+        left: 0;
+        width: 1920px;
+        height: 1px;
+        transform-origin: left center;
+      }
+      #guides .gl-v {
+        top: 0;
+        width: 1px;
+        height: 1080px;
+        transform-origin: center top;
+      }
+      #guides .xh {
+        position: absolute;
+        width: 36px;
+        height: 36px;
+        margin: -18px 0 0 -18px;
+      }
+      #guides .xh::before,
+      #guides .xh::after {
+        content: "";
+        position: absolute;
+        background: rgba(244, 241, 234, 0.6);
+      }
+      #guides .xh::before {
+        left: 17px;
+        top: 0;
+        width: 2px;
+        height: 36px;
+      }
+      #guides .xh::after {
+        top: 17px;
+        left: 0;
+        width: 36px;
+        height: 2px;
+      }
+
+      /* Pixel-block dissolve between scenes */
+      #pixels {
+        position: absolute;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        grid-template-columns: repeat(32, 60px);
+        grid-template-rows: repeat(18, 60px);
+        pointer-events: none;
+      }
+      #pixels .px {
+        background: var(--ground);
+        opacity: 0;
+      }
+      #pixels .px.g {
+        background: #2b2a26;
+      }
+      #pixels .px.a {
+        background: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="10"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="bg"></div>
+
+      <div
+        id="intro"
+        data-composition-id="intro"
+        data-composition-src="compositions/intro.html"
+        data-start="0"
+        data-duration="2"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="feature"
+        data-composition-id="feature"
+        data-composition-src="compositions/feature.html"
+        data-start="2"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="stack"
+        data-composition-id="stack"
+        data-composition-src="compositions/stack.html"
+        data-start="7"
+        data-duration="2"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="cta"
+        data-composition-id="cta"
+        data-composition-src="compositions/cta.html"
+        data-start="9"
+        data-duration="1"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="guides"
+        class="clip"
+        data-start="0"
+        data-duration="10"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-layout-ignore
+      >
+        <div class="gl gl-h" id="gl-top" style="top: 72px"></div>
+        <div class="gl gl-h" id="gl-bot" style="top: 1008px"></div>
+        <div class="gl gl-v" id="gl-left" style="left: 96px"></div>
+        <div class="gl gl-v" id="gl-right" style="left: 1824px"></div>
+        <div class="xh" id="xh-tl" style="left: 96px; top: 72px"></div>
+        <div class="xh" id="xh-tr" style="left: 1824px; top: 72px"></div>
+        <div class="xh" id="xh-bl" style="left: 96px; top: 1008px"></div>
+        <div class="xh" id="xh-br" style="left: 1824px; top: 1008px"></div>
+      </div>
+
+      <div
+        id="pixels"
+        class="clip"
+        data-start="0"
+        data-duration="10"
+        data-track-index="3"
+        data-track-kind="graphics"
+        data-layout-ignore
+      ></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Guidelines draw in from the edges, crosshairs land on the corners.
+      tl.fromTo(
+        ["#gl-top", "#gl-bot"],
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.7, ease: "power3.out", stagger: 0.08 },
+        0.05,
+      );
+      tl.fromTo(
+        ["#gl-left", "#gl-right"],
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.7, ease: "power3.out", stagger: 0.08 },
+        0.1,
+      );
+      tl.fromTo(
+        "#guides .xh",
+        { opacity: 0, scale: 0.4, rotation: -45 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: "expo.out", stagger: 0.05 },
+        0.35,
+      );
+
+      // Pixel blocks: 32 x 18 cells of 60 px. Built once; order and colour come from a
+      // fixed hash of the cell index, so every render is identical.
+      const COLS = 32,
+        ROWS = 18;
+      const hash = (i, s) => {
+        const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      const grid = document.getElementById("pixels");
+      for (let i = 0; i < COLS * ROWS; i++) {
+        const c = document.createElement("div");
+        const r = hash(i, 3);
+        c.className = "px" + (r < 0.09 ? " a" : r < 0.3 ? " g" : "");
+        grid.appendChild(c);
+      }
+      const cells = grid.querySelectorAll(".px");
+      const SPREAD = 0.2; // seconds over which the blocks flip
+
+      // Each seam: blocks cover the outgoing scene, the scene cut happens under them,
+      // then blocks clear in a different order to reveal the next scene.
+      [2, 7, 9].forEach((seam, k) => {
+        tl.fromTo(
+          cells,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: 0.02,
+            ease: "none",
+            immediateRender: false,
+            stagger: (i) => hash(i, 10 + k) * SPREAD,
+          },
+          seam - SPREAD - 0.03,
+        );
+        tl.fromTo(
+          cells,
+          { opacity: 1 },
+          {
+            opacity: 0,
+            duration: 0.02,
+            ease: "none",
+            immediateRender: false,
+            stagger: (i) => hash(i, 20 + k) * SPREAD,
+          },
+          seam,
+        );
+      });
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
