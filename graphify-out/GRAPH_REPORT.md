@@ -1,29 +1,29 @@
 # Graph Report - encode-hackathon-26  (2026-12-29)
 
 ## Corpus Check
-- 119 files · ~59,896 words
+- 119 files · ~59,986 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .example 1)
 
 ## Summary
-- 1036 nodes · 2163 edges · 60 communities (52 shown, 8 thin omitted)
+- 1038 nodes · 2167 edges · 65 communities (54 shown, 11 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 75 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `faa07455`
+- Built from commit: `48a3088c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - csv_parser.py
-- api.ts
+- test_invoice_rules.py
 - capture.mjs
 - risk_rules.py
 - generate.py
 - frontend/package.json
 - welcome/page.tsx
-- test_audit.py
+- test_ledger.py
 - email_drafter.py
 - payee_builder.py
 - build.js
@@ -39,14 +39,14 @@
 - Phase 1 — Sample Data
 - Tasks
 - Recording the final demo video
-- audit/page.tsx
+- app/page.tsx
 - service.py
 - Phase 0 — Setup
 - planning/README.md
 - 01 — Architecture
 - MVP Plan — PayeeGuard (working name)
 - PayeeGuard
-- extractor.py
+- check_invoice
 - api
 - complete_text
 - Evaluator deck
@@ -56,22 +56,26 @@
 - breach_check.py
 - sketches.js
 - test_actions.py
-- datetime
+- test_audit.py
 - CLAUDE.md — PayeeGuard
 - Session handoff: PayeeGuard
 - unused.py
 - cn
 - components.json
 - Session
-- DraftModal.tsx
+- cn
 - check_ai.py
-- utils.ts
+- audit/page.tsx
 - Product
 - invoices/page.tsx
 - DESIGN.md — PayeeGuard "Ledger"
 - Redesign research (stage 2, 2026-12-29)
 - .mcp.json
 - DESIGN_TOOLS.md
+- test_edge_cases.py
+- test_breach_sources.py
+- config.py
+- hibp
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 66 edges
@@ -86,65 +90,65 @@
 10. `Button()` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Environment gotchas (learned the hard way)` --references--> `cn()`  [INFERRED]
-  HANDOFF.md → frontend/lib/utils.ts
-- `Phase 6: polish and demo (done, 2026-12-29)` --references--> `api()`  [INFERRED]
-  HANDOFF.md → frontend/lib/api.ts
 - `3.5 Verdict & learning` --references--> `RiskAssessment`  [INFERRED]
   planning/phase-3-invoice-check.md → backend/app/models.py
 - `5.1 Drafting service (`actions/email_drafter.py`)` --references--> `DraftAction`  [INFERRED]
   planning/phase-5-automated-actions.md → backend/app/models.py
+- `Phase 6: polish and demo (done, 2026-12-29)` --references--> `api()`  [INFERRED]
+  HANDOFF.md → frontend/lib/api.ts
+- `Environment gotchas (learned the hard way)` --references--> `cn()`  [INFERRED]
+  HANDOFF.md → frontend/lib/utils.ts
 - `3.2 Field extraction (`invoice/extractor.py`, LLM)` --references--> `complete_json()`  [INFERRED]
   planning/phase-3-invoice-check.md → backend/app/llm/client.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (60 total, 8 thin omitted)
+## Communities (65 total, 11 thin omitted)
 
 ### Community 0 - "csv_parser.py"
-Cohesion: 0.16
-Nodes (14): _find_columns(), parse_amount(), parse_csv(), parse_date(), ParsedRow, ParseResult, StatementFormatError, mask_account() (+6 more)
+Cohesion: 0.10
+Nodes (22): _find_columns(), parse_amount(), parse_csv(), parse_date(), ParsedRow, ParseResult, StatementFormatError, mask_account() (+14 more)
 
-### Community 1 - "api.ts"
-Cohesion: 0.12
-Nodes (15): ActionRow, ActionType, API_URL, BankAccount, DraftedEmail, DraftRequest, GBP, Invoice (+7 more)
+### Community 1 - "test_invoice_rules.py"
+Cohesion: 0.16
+Nodes (11): is_lookalike(), _label(), _skeleton(), urgency_phrases(), decide(), _flag(), test_genuine_or_unrelated_domains_are_not_lookalikes(), test_lookalike_domains_are_caught() (+3 more)
 
 ### Community 2 - "capture.mjs"
 Cohesion: 0.06
 Nodes (30): assets, dbPath, deck, procs, repo, SHOTS, author, dependencies (+22 more)
 
 ### Community 3 - "risk_rules.py"
-Cohesion: 0.12
-Nodes (25): _account(), amount_anomaly(), bank_details_changed(), Context, domain_mismatch(), duplicate_invoice(), Flag, freemail_sender() (+17 more)
+Cohesion: 0.22
+Nodes (15): _account(), amount_anomaly(), bank_details_changed(), Context, domain_mismatch(), duplicate_invoice(), Flag, freemail_sender() (+7 more)
 
 ### Community 4 - "generate.py"
-Cohesion: 0.07
+Cohesion: 0.06
 Nodes (26): check(), client(), test_expected_verdict_and_rules(), test_fraud_is_caught_from_the_pdf_alone(), test_fraud_messages_explain_what_changed(), test_invoice_already_paid_on_the_statement_is_a_duplicate(), test_mark_as_verified_teaches_the_ledger(), test_matched_supplier_and_masked_storage() (+18 more)
 
 ### Community 5 - "frontend/package.json"
 Cohesion: 0.06
-Nodes (42): eslintConfig, dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, gsap@^3.15.1, lucide-react@^1.96.0, next@16.5.3, radix-ui@^1.10.1 (+34 more)
+Nodes (41): eslintConfig, dependencies, clsx@^2.1.1, gsap@^3.15.1, lucide-react@^1.96.0, next@16.5.3, radix-ui@^1.10.1, react@19.3.1 (+33 more)
 
 ### Community 6 - "welcome/page.tsx"
-Cohesion: 0.07
-Nodes (36): metadata, mono, RootLayout(), sans, serif, AuditRow(), metadata, Reveal() (+28 more)
+Cohesion: 0.08
+Nodes (31): metadata, mono, RootLayout(), sans, serif, AuditRow(), metadata, Reveal() (+23 more)
 
-### Community 7 - "test_audit.py"
-Cohesion: 0.05
-Nodes (30): client(), _months(), subs(), test_breach_matching(), test_breached_vendors_with_zero_false_flags(), test_likely_unused_and_reasons(), test_price_rise_rule(), test_price_rises_are_adobe_and_slack_only() (+22 more)
+### Community 7 - "test_ledger.py"
+Cohesion: 0.09
+Nodes (22): breach_message(), price_rise(), _subscription(), summary(), suite_overlap(), trial_date(), detect_recurring(), skip_trials() (+14 more)
 
 ### Community 8 - "email_drafter.py"
 Cohesion: 0.15
-Nodes (16): _cancel(), _concerns(), _day(), draft(), Draft, DraftError, fact_check(), _gdpr() (+8 more)
+Nodes (14): _cancel(), _concerns(), _day(), draft(), Draft, DraftError, fact_check(), _gdpr() (+6 more)
 
 ### Community 9 - "payee_builder.py"
-Cohesion: 0.18
-Nodes (8): ingest_statement(), Label, normalise(), _account(), _load_suppliers(), rebuild_ledger(), supplier_record(), Transaction
+Cohesion: 0.17
+Nodes (10): ingest_statement(), Label, normalise(), _account(), _load_suppliers(), rebuild_ledger(), supplier_record(), MerchantCache (+2 more)
 
 ### Community 10 - "build.js"
 Cohesion: 0.10
-Nodes (19): applyTheme(), DASHES, fs, loadJSZip(), shown(), SLOTS, themeXml(), { applyTheme } (+11 more)
+Nodes (22): applyTheme(), DASHES, fs, loadJSZip(), shown(), SLOTS, themeXml(), A() (+14 more)
 
 ### Community 11 - "Project description: text for the submission form"
 Cohesion: 0.40
@@ -167,8 +171,8 @@ Cohesion: 0.15
 Nodes (12): 2.1 Statement ingestion (`ingest/`), 2.2 Merchant normalisation (`ledger/normaliser.py`), 2.3 Payee builder (`ledger/payee_builder.py`), 2.4 Recurring detection (`ledger/recurring.py`), 2.5 API + UI, 2.6 Tests, Acceptance criteria, Deliverables (+4 more)
 
 ### Community 16 - "main.py"
-Cohesion: 0.09
-Nodes (11): Settings, get_session(), init_db(), reset_db(), demo_reset(), _DraftRequest, health(), lifespan() (+3 more)
+Cohesion: 0.12
+Nodes (10): get_session(), init_db(), reset_db(), demo_reset(), draft_action(), _DraftRequest, lifespan(), mark_used() (+2 more)
 
 ### Community 17 - "Tasks"
 Cohesion: 0.15
@@ -194,13 +198,13 @@ Nodes (11): 6.1 Demo reliability, 6.2 UX polish, 6.3 Edge-case sweep, 6.4 Pitch 
 Cohesion: 0.22
 Nodes (9): 1. One-time setup (≈10 minutes), 2. Before every take (pre-flight checklist), 3. Screen and browser setup, 4. Recording tools (all free), 5. Shot list (≈3 minutes, from `planning/phase-6-polish-and-demo.md`), 6. Editing and export, Recording the final demo video, Troubleshooting (+1 more)
 
-### Community 23 - "audit/page.tsx"
-Cohesion: 0.18
-Nodes (31): Attention(), Audit, AuditPage(), FilterKey, FILTERS, Noticed(), ACTION_LABEL, Dashboard() (+23 more)
+### Community 23 - "app/page.tsx"
+Cohesion: 0.16
+Nodes (27): InvoiceCheckPage(), check(), loadHistory(), STEPS, ACTION_LABEL, Dashboard(), plural(), Todo (+19 more)
 
 ### Community 24 - "service.py"
-Cohesion: 0.26
-Nodes (13): domain_of(), assess(), check_invoice(), _delete(), match_payee(), _norm_name(), recheck(), result() (+5 more)
+Cohesion: 0.27
+Nodes (12): domain_of(), assess(), check_invoice(), _delete(), match_payee(), _norm_name(), recheck(), result() (+4 more)
 
 ### Community 25 - "Phase 0 — Setup"
 Cohesion: 0.22
@@ -222,13 +226,13 @@ Nodes (8): Build order if time gets tight, Definition of done (MVP), Documents, 
 Cohesion: 0.15
 Nodes (13): 1. Invoice Check: "should I pay this?", 2. Spend Audit: "who has my card?", 3. Drafted actions: the app drafts, you send, Honest limits, How it works, PayeeGuard, Quick start, Repo layout (+5 more)
 
-### Community 30 - "extractor.py"
-Cohesion: 0.16
-Nodes (10): BankDetails, _between(), _date(), EmailInfo, extract_fields(), InvoiceFields, InvoiceReadError, parse_email() (+2 more)
+### Community 30 - "check_invoice"
+Cohesion: 0.29
+Nodes (3): InvoiceReadError, check_invoice(), upload_statement()
 
 ### Community 31 - "api"
-Cohesion: 0.30
-Nodes (10): mark(), UploadPage(), StatementUpload(), loadDemo(), run(), upload(), Summary(), api() (+2 more)
+Cohesion: 0.17
+Nodes (16): UploadPage(), BackendStatus(), Health, Item(), PageHeader(), StatementUpload(), loadDemo(), run() (+8 more)
 
 ### Community 32 - "complete_text"
 Cohesion: 0.33
@@ -243,16 +247,16 @@ Cohesion: 0.50
 Nodes (3): Deploy on Vercel, Getting Started, Learn More
 
 ### Community 38 - "breach_check.py"
-Cohesion: 0.11
-Nodes (14): _breaches(), hibp_breaches(), _hibp_entry(), _norm(), _same_vendor(), find(), hibp(), hibp_entry() (+6 more)
+Cohesion: 0.19
+Nodes (7): _breaches(), find_breach(), hibp_breaches(), _hibp_entry(), _norm(), _same_vendor(), test_breach_matching()
 
 ### Community 40 - "test_actions.py"
 Cohesion: 0.15
 Nodes (15): client(), draft(), fake_ai(), test_ai_draft_that_fails_the_fact_check_falls_back(), test_ai_wording_is_used_when_the_facts_check_out(), test_cancel_subscription(), test_drafts_are_stored(), test_gdpr_delete_for_a_breached_vendor() (+7 more)
 
-### Community 41 - "datetime"
-Cohesion: 0.15
-Nodes (7): breach_message(), find_breach(), price_rise(), _subscription(), trial_date(), detect_recurring(), skip_trials()
+### Community 41 - "test_audit.py"
+Cohesion: 0.14
+Nodes (8): client(), _months(), subs(), test_breached_vendors_with_zero_false_flags(), test_likely_unused_and_reasons(), test_price_rise_rule(), test_price_rises_are_adobe_and_slack_only(), test_user_toggle_overrides_the_heuristic_and_persists()
 
 ### Community 45 - "CLAUDE.md — PayeeGuard"
 Cohesion: 0.15
@@ -263,40 +267,40 @@ Cohesion: 0.13
 Nodes (14): About the user, Deadline, Design tools (added 2026-12-29), Environment gotchas (learned the hard way), Key demo numbers (from `expected.json`; keep slides and docs consistent with these), Next (ask the user before starting each), Open items to raise with the user, Phase 4: Spend Audit (done) (+6 more)
 
 ### Community 47 - "unused.py"
-Cohesion: 0.20
-Nodes (9): _ai_groups(), overlap_suggestions(), OverlapGroup, OverlapGroups, rule_groups(), suite_overlap(), audit_overlaps(), test_ai_overlap_suggestions_are_filtered_to_real_subscriptions() (+1 more)
+Cohesion: 0.29
+Nodes (7): _ai_groups(), overlap_suggestions(), OverlapGroup, OverlapGroups, rule_groups(), test_ai_overlap_suggestions_are_filtered_to_real_subscriptions(), fake()
 
 ### Community 48 - "cn"
-Cohesion: 0.19
-Nodes (17): Fact(), PayeeDrawer(), Sheet(), SheetContent(), SheetDescription(), SheetFooter(), SheetHeader(), SheetOverlay() (+9 more)
+Cohesion: 0.22
+Nodes (13): ErrorNote(), Fact(), PayeeDrawer(), Tag(), Sheet(), SheetContent(), SheetDescription(), SheetFooter() (+5 more)
 
 ### Community 49 - "components.json"
 Cohesion: 0.11
 Nodes (17): aliases, components, hooks, lib, ui, utils, registries, @react-bits (+9 more)
 
 ### Community 50 - "Session"
-Cohesion: 0.14
-Nodes (16): audit(), _charges(), summary(), get(), audit_subscriptions(), audit_summary(), check_invoice(), draft_action() (+8 more)
+Cohesion: 0.17
+Nodes (15): audit(), _charges(), get(), audit_overlaps(), audit_subscriptions(), audit_summary(), get_invoice(), get_payee() (+7 more)
 
-### Community 51 - "DraftModal.tsx"
-Cohesion: 0.16
-Nodes (17): DraftModal(), placeholders(), TITLES, FieldsForm(), Button(), buttonVariants, Dialog(), DialogContent() (+9 more)
+### Community 51 - "cn"
+Cohesion: 0.11
+Nodes (29): DraftModal(), placeholders(), TITLES, PageSkeleton(), SectionTitle(), Dialog(), DialogContent(), DialogDescription() (+21 more)
 
 ### Community 52 - "check_ai.py"
 Cohesion: 0.20
 Nodes (9): _reword(), main(), extract(), pdf_text(), _ask_llm(), complete_json(), llm_enabled(), health_llm() (+1 more)
 
-### Community 53 - "utils.ts"
-Cohesion: 0.27
-Nodes (8): ToggleGroup(), ToggleGroupContext, ToggleGroupItem(), Toggle(), toggleVariants, class-variance-authority, radix-ui, react
+### Community 53 - "audit/page.tsx"
+Cohesion: 0.22
+Nodes (13): Attention(), Audit, AuditPage(), mark(), FilterKey, FILTERS, Noticed(), EmptyState() (+5 more)
 
 ### Community 54 - "Product"
 Cohesion: 0.17
 Nodes (11): Accessibility & Inclusion, Brand Commitments, Capabilities and Constraints, Evidence on Hand, Operating Context, Platform, Positioning, Product (+3 more)
 
 ### Community 55 - "invoices/page.tsx"
-Cohesion: 0.14
-Nodes (19): InvoiceCheckPage(), check(), loadHistory(), STEPS, byWeight(), Evidence(), EvidenceRow(), FIELDS (+11 more)
+Cohesion: 0.11
+Nodes (25): byWeight(), Evidence(), EvidenceRow(), FIELDS, FieldsForm(), InvoiceResultView(), Row(), Stamp() (+17 more)
 
 ### Community 56 - "DESIGN.md — PayeeGuard "Ledger""
 Cohesion: 0.22
@@ -310,25 +314,33 @@ Nodes (5): Data tables and status (`-d ux`, `-s shadcn`), Palettes (`-d color`: 
 Cohesion: 0.50
 Nodes (3): npx, 21st, shadcn
 
+### Community 60 - "test_edge_cases.py"
+Cohesion: 0.20
+Nodes (7): client(), post_statement(), test_binary_file_is_called_not_a_csv(), test_csv_where_every_row_is_unreadable_says_why(), test_header_only_csv_is_rejected_not_imported(), test_invoice_with_no_matching_supplier_and_no_email(), test_large_statement_5000_rows_processes_quickly()
+
+### Community 61 - "test_breach_sources.py"
+Cohesion: 0.33
+Nodes (7): find(), hibp_entry(), test_check_ai_reports_fallbacks_and_fails_offline(), test_hibp_adds_recent_verified_breaches(), test_hibp_failure_falls_back_to_the_local_list(), test_local_list_is_the_default(), test_short_or_partial_names_do_not_match()
+
 ## Knowledge Gaps
 - **1 isolated node(s):** `npx`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 441 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 440 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Session handoff: PayeeGuard` connect `Session handoff: PayeeGuard` to `email_drafter.py`, `complete_text`?**
-  _High betweenness centrality (0.274) - this node is a cross-community bridge._
+  _High betweenness centrality (0.305) - this node is a cross-community bridge._
 - **Are the 18 inferred relationships involving `Payee` (e.g. with `_cancel()` and `draft()`) actually correct?**
   _`Payee` has 18 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `npx` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `api.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
-- **Why does `cn()` connect `cn` to `welcome/page.tsx`, `audit/page.tsx`, `api`, `Session handoff: PayeeGuard`, `DraftModal.tsx`, `utils.ts`, `invoices/page.tsx`?**
-  _High betweenness centrality (0.179) - this node is a cross-community bridge._
+- **Should `csv_parser.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.09986504723346828 - nodes in this community are weakly interconnected._
+- **Why does `cn()` connect `cn` to `welcome/page.tsx`, `app/page.tsx`, `api`, `Session handoff: PayeeGuard`, `cn`, `audit/page.tsx`, `invoices/page.tsx`?**
+  _High betweenness centrality (0.196) - this node is a cross-community bridge._
 - **Should `capture.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.05537098560354374 - nodes in this community are weakly interconnected._
 - **Why does `Environment gotchas (learned the hard way)` connect `Session handoff: PayeeGuard` to `cn`?**
-  _High betweenness centrality (0.168) - this node is a cross-community bridge._
+  _High betweenness centrality (0.182) - this node is a cross-community bridge._
