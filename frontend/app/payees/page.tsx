@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CategoryBadge } from "@/components/CategoryBadge";
+import { EmptyState } from "@/components/EmptyState";
 import { PayeeDrawer } from "@/components/PayeeDrawer";
 import { api, money, shortDate, type Payee } from "@/lib/api";
 
@@ -33,13 +34,7 @@ export default function PayeesPage() {
     return (
       <div>
         <h1 className="text-2xl font-bold">Payees</h1>
-        <div className="mt-6 rounded-lg border border-dashed border-slate-300 p-8 text-slate-600">
-          No payees yet.{" "}
-          <Link href="/upload" className="font-medium text-emerald-700 hover:underline">
-            Upload a bank statement
-          </Link>{" "}
-          to build your ledger.
-        </div>
+        <EmptyState>No payees yet. A CSV export from your business bank builds the ledger of everyone you pay.</EmptyState>
       </div>
     );
   }
@@ -51,7 +46,7 @@ export default function PayeesPage() {
 
   return (
     <div>
-      <div className="flex items-end justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">Payees</h1>
           <p className="mt-1 text-slate-600">
@@ -65,7 +60,7 @@ export default function PayeesPage() {
         </Link>
       </div>
 
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <button
             key={f.key}
@@ -79,7 +74,7 @@ export default function PayeesPage() {
         ))}
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-lg border border-slate-200">
+      <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>

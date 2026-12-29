@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DraftModal } from "@/components/DraftModal";
-import { api, money, shortDate, type Flag, type InvoiceResult, type Verdict } from "@/lib/api";
+import { api, money, shortDate, VERDICT_ICON, type Flag, type InvoiceResult, type Verdict } from "@/lib/api";
 
 const VERDICT: Record<Verdict, { label: string; box: string; badge: string }> = {
   safe: { label: "Safe to pay", box: "border-emerald-300 bg-emerald-50", badge: "bg-emerald-600" },
@@ -43,9 +43,9 @@ export function InvoiceResultView({ result, onChange }: { result: InvoiceResult;
   return (
     <div className="space-y-4">
       <div className={`rounded-xl border-2 p-5 ${v.box}`} role="status" aria-label="Verdict">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <span className={`whitespace-nowrap rounded-lg px-4 py-2 text-lg font-bold uppercase tracking-wide text-white ${v.badge}`}>
-            {v.label}
+            <span aria-hidden="true">{VERDICT_ICON[assessment.verdict]}</span> {v.label}
           </span>
           <div>
             <p className="text-lg font-semibold text-slate-900">{result.summary}</p>

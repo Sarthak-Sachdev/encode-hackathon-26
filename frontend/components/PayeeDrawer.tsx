@@ -17,7 +17,7 @@ export function PayeeDrawer({ id, onClose }: { id: number; onClose: () => void }
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-slate-900/20" onClick={onClose}>
       <aside
-        className="h-full w-[32rem] overflow-y-auto bg-white p-6 shadow-xl"
+        className="h-full w-full max-w-[32rem] overflow-y-auto bg-white p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
         aria-label="Payee details"
       >

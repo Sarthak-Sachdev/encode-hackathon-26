@@ -66,11 +66,11 @@ export function DraftModal({ request, title, onClose }: { request: DraftRequest;
     });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/30 p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/30 p-2 sm:p-6" onClick={onClose}>
       <div
         role="dialog"
         aria-label={TITLES[request.type]}
-        className="w-full max-w-3xl rounded-xl bg-white p-6 shadow-xl"
+        className="w-full max-w-3xl rounded-xl bg-white p-4 shadow-xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">

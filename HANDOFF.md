@@ -1,18 +1,18 @@
 # Session handoff: PayeeGuard
 
-_Last updated: 2026-12-29, after Phase 5 (drafted actions). Next: Phase 6 polish (ask the user first)._
+_Last updated: 2026-12-29, after Phase 6 polish. Next: the user records the demo video, rehearses with `docs/QA_PREP.md` and submits._
 
 ## Start here
 1. Read `CLAUDE.md` (workflow rules and the GPAM stack) and `planning/README.md`.
 2. PRs #2–#7 (Phases 0–3, deck, graph) are merged into `main`; Phase 4 is in its own PR. Start the new phase's branch from the latest `main` (`git fetch origin main` first: a local `origin/main` can be stale). The user opens a PR per stage and merges it themselves, often while work continues: before each push, check the PR's state with `gh api repos/Sarthak-Sachdev/encode-hackathon-26/pulls/<n>`, and if it was merged, rebase onto `main` and open a new PR.
-3. Phases 0–5 and the project description are done. Next: Phase 6 polish (see Next below). Ask the user before starting it.
+3. Phases 0–6 (polish) and the project description are done. Feature freeze is on: only bug fixes, polish and demo work. What's left is the user's: demo video, rehearsal, submission (see Next below).
 4. Read the memory notes too (hackathon rules, deck and solo-team notes).
 5. Find your way round the code with the **graphify graph** (`graphify-out/`, see CLAUDE.md): start from `GRAPH_REPORT.md`, then `graphify def / callers / tests / outline` instead of reading whole files. Refresh it with `make graph` at the end of every phase. The user asked for this, and for a GitHub sync check each phase.
 
 ## Deadline
 Evaluation: **30 Dec 2026, 10:00 PM**, 5 min pitch + 3 min Q&A. Mandatory submissions: GitHub link, demo video, project description, PPT. Rules and slide mapping: `deck/README.md`. The user wants **each stage perfect before moving to the next**: finish, verify, update the deck, then ask before starting the next phase.
 
-Still to do before the deadline: Phase 6 polish. The project description (`README.md`, `docs/PROJECT_DESCRIPTION.md`) and Phase 5 are done. The user records the demo video and submits.
+Still to do before the deadline (all the user's): record the demo video (`docs/DEMO_RECORDING.md`), run `make check-llm` once with their key, rehearse with `docs/QA_PREP.md`, submit.
 
 ## About the user
 - **Solo team**, building for the Encode hackathon (Open Innovation track). Usually **away from their computer**, following in the Claude app, so send deliverables as files (`SendUserFile`, status `proactive`).
@@ -24,7 +24,7 @@ Still to do before the deadline: Phase 6 polish. The project description (`READM
 | Area | State |
 |---|---|
 | `planning/` | Phases 0–7 with tasks, acceptance criteria, risks. Phase 0 and 1 boxes ticked (a few honest leftovers unticked). |
-| `backend/` | FastAPI + SQLModel. Tables for every model in `planning/01-architecture.md`. `app/llm/client.py`: `complete_json` / `complete_text` with mandatory fallback; `LLM_DISABLED=1` forces fallbacks. Endpoints: `/api/health`, `/api/health/llm`, `POST /api/statements`, `GET /api/payees` (`?category=&recurring=`), `GET /api/payees/{id}`, `POST /api/demo/reset` (wipes and loads the demo statement; `?load=false` only wipes), `POST /api/invoices` (PDF + optional `email_file` .eml or `email_text`), `GET /api/invoices`, `GET /api/invoices/{id}`, `POST /api/invoices/{id}/recheck` (corrected fields), `POST /api/invoices/{id}/verify`. 99 pytest tests pass. Spend Audit endpoints: see Phase 4 below; drafted actions: Phase 5 below. |
+| `backend/` | FastAPI + SQLModel. Tables for every model in `planning/01-architecture.md`. `app/llm/client.py`: `complete_json` / `complete_text` with mandatory fallback; `LLM_DISABLED=1` forces fallbacks. Endpoints: `/api/health`, `/api/health/llm`, `POST /api/statements`, `GET /api/payees` (`?category=&recurring=`), `GET /api/payees/{id}`, `POST /api/demo/reset` (wipes and loads the demo statement; `?load=false` only wipes), `POST /api/invoices` (PDF + optional `email_file` .eml or `email_text`), `GET /api/invoices`, `GET /api/invoices/{id}`, `POST /api/invoices/{id}/recheck` (corrected fields), `POST /api/invoices/{id}/verify`. 107 pytest tests pass. Spend Audit endpoints: see Phase 4 below; drafted actions: Phase 5 below. |
 | Invoice Check (Phase 3) | `invoice/extractor.py` (pdfplumber text, email parsing, regex fields; AI extraction on masked text, regex fills gaps and supplies bank details) → `invoice/service.py` (supplier match: known domain, else name ratio ≥ 85) → `invoice/risk_rules.py` (8 pure rules over a `Context`) → `invoice/verdict.py`. All 6 demo invoices give the expected verdict and rule IDs. |
 | Ledger (Phase 2) | `ingest/csv_parser.py` + `pii_mask.py` (accounts masked to last 4 on parse) → `ingest/statement.py` (dedupe on date+amount+description) → `ledger/payee_builder.py` rebuilds every payee from all transactions on each upload. Naming: `ledger/directory.py` (seed directory) → `merchant_cache` → clean-up + rapidfuzz → one batched AI call (`ledger/normaliser.py`). Transfers group by sort code + last 4; supplier names/domains from `sample-data/suppliers.json`. `ledger/recurring.py`: weekly/monthly/annual, CV < 20% (utilities exempt). |
 | `frontend/` | Next.js 16 + Tailwind (no shadcn: its registry is blocked here). Sidebar shell; Dashboard shows backend/AI status; `/upload` (drag-and-drop + summary toast + "Load demo statement"); `/payees` (filters, table, detail drawer with merged raw descriptions). `/invoices` (drop the PDF and .eml together or paste the email, verdict banner, flags with Previously/This invoice evidence, editable fields + re-run, Mark as verified, history). `/audit` Spend Audit and a real Dashboard (Phase 4). `devIndicators: false` hides the dev badge. |
@@ -58,8 +58,19 @@ Still to do before the deadline: Phase 6 polish. The project description (`READM
 - **Live AI check:** `make check-llm` (`backend/app/check_ai.py`) runs the ping, invoice extraction, the merchant-name batch and the overlap suggestion for real, prints `live AI` or `FALLBACK` per step, and exits 1 if any step fell back. It can't pass in a cloud session: a Claude API key can't be saved as a network secret for api.anthropic.com. **The user must run it on their own machine** with `ANTHROPIC_API_KEY` in `.env` (or `ant auth login`).
 
 ## Next (ask the user before starting each)
-1. **Phase 6: polish** (`planning/phase-6-polish-and-demo.md`). Optional: a dashboard screenshot for the deck and README; an "Actions" history list on the Dashboard (`GET /api/actions` is ready).
-2. Keep `README.md` and `docs/PROJECT_DESCRIPTION.md` in step with any change (word counts are at the top of each version).
+1. The user records the demo video and submits. Help with anything that breaks during their run-through.
+2. **Ask first, don't just do:** pre-caching LLM responses, deploying a live link, cutting the deck below 12 slides, any new feature (e.g. UTF-16 CSV support, see Phase 6).
+3. Keep `README.md` and `docs/PROJECT_DESCRIPTION.md` in step with any change (word and character counts are at the top of each version), and `docs/QA_PREP.md`'s script in step with the speaker notes in `deck/build.js`.
+
+## Phase 6: polish and demo (done, 2026-12-29)
+- **Reset demo:** a faint link at the bottom right of every page (`components/Footer.tsx`, asks first) calls `POST /api/demo/reset?load=false`: empty DB, like `make demo`, then opens Upload. The footer also has the privacy note.
+- **Edge cases** (`tests/test_edge_cases.py`, 8 tests, 107 total): a header-only CSV (or one where every row is unreadable) is now a 400 "it has no transactions (line N: reason)" (it used to import 0 rows); a spreadsheet, PDF or image is "that file isn't a CSV" (`csv_parser._BINARY_PREFIXES` + NUL check). Already fine and now tested: the same statement twice, an invoice with no supplier and no email, 5,000 rows (~0.7 s), reset clearing invoices and drafts.
+- **Known, left open:** a UTF-16 CSV holds NUL bytes, so it gets "isn't a CSV". It was rejected before too (column error); supporting it is a feature.
+- **UX:** shared `EmptyState` ("Upload a statement to get started" + button) on Dashboard, Payees and Spend Audit; verdict icons ✓ / ! / ✕ (`VERDICT_ICON` in `lib/api.ts`) on the banner, dashboard and history; `api()` turns a network failure into "Can't reach the PayeeGuard server at …"; shield logo (`components/Logo.tsx`) and `app/icon.svg` favicon (Next's default `favicon.ico` removed); Dashboard "Drafted actions" list from `GET /api/actions`.
+- **Mobile (390 px):** the sidebar becomes a top bar with a scrolling link row below `md`; tables scroll inside their box; the invoice page, payee drawer, toast and draft modal fit. Checked: `scrollWidth` = 390 on every page, drawer and modal.
+- **Demo runs:** a Playwright script (scratchpad, not in the repo) drove the whole DEMO_RECORDING.md shot list (Reset demo → upload → dashboard numbers → GDPR draft → Acme payee → legit → fraud → Verify, fraud domain blocked → dashboard) 3 times in a row against `make demo-offline` and 3 against `make demo`: all checks passed, ~6 s a run, no console errors or failed requests. `make demo` had no key here, so every AI call fell back with a logged reason.
+- **Pitch:** `docs/QA_PREP.md`: the 5:00 script (the deck's speaker notes word for word) and answers to the likely judge questions. Every claim was checked against the code (e.g. a verified supplier stops the new-payee flag, but wording flags can still fire).
+- **Deck:** test count 99 → 107 on slide 8, progress slide updated; new `app-dashboard` shot (last in `SHOTS`; it rebuilds its own data through the API) used in the README only, because slide 10 is full and another slide would re-cut the timings.
 
 ## Phase 5: drafted actions (done, 2026-12-29)
 - `backend/app/actions/email_drafter.py`: `verify_supplier`, `cancel_subscription`, `gdpr_delete`. Plain-Python templates (no Jinja) filled from the DB. `POST /api/actions/draft` `{type, invoice_id | payee_id}` returns `to`, `to_note`, `blocked_domains`, `subject`, `body`, `checklist`, `notes`, `source`, and stores a `DraftAction`. `GET /api/actions` lists them.
@@ -89,6 +100,8 @@ Still to do before the deadline: Phase 6 polish. The project description (`READM
 - graphify is not preinstalled in cloud sessions: `make graph` runs it through `uvx` (pinned `graphifyy==0.9.137`; PyPI is reachable). Use only `graphify update` (code graph, local). `graphify extract` and the `/graphify` skill's semantic mode send files to an AI service and need a key: don't use them without asking the user. `.graphifyignore` keeps generated files (PDFs, images, pptx, `.next`) out.
 - Phase 3 added columns to `Invoice` (`email_subject`, `email_text`, `extraction_source`). `create_all` doesn't alter existing tables, so delete an old `backend/payeeguard.db` (`make demo` does this) or call `/api/demo/reset`.
 - This SQLModel version rejects naive datetimes: use `datetime.now(timezone.utc)` for timestamp defaults.
+- To drive `make demo` from a script: `(setsid make demo > log 2>&1 < /dev/null &)`, then stop it with `kill -TERM -<pgid of make demo>` (find it with `ps -eo pid,pgid,cmd`). Never `pkill -f <pattern>` from a shell command: the pattern matches that shell's own command line and kills it.
+- Playwright's `innerText()` applies CSS `uppercase`: match section headings case-insensitively.
 
 ## Open items to raise with the user
 - Confirm the P/A/M packs of the GPAM stack.

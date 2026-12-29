@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AuditCards } from "@/components/AuditCards";
 import { DraftModal } from "@/components/DraftModal";
+import { EmptyState } from "@/components/EmptyState";
 import {
   api,
   money,
@@ -72,13 +72,7 @@ export default function AuditPage() {
     return (
       <div>
         <h1 className="text-2xl font-bold">Spend Audit</h1>
-        <div className="mt-6 rounded-lg border border-dashed border-slate-300 p-8 text-slate-600">
-          No subscriptions found yet.{" "}
-          <Link href="/upload" className="font-medium text-emerald-700 hover:underline">
-            Upload a bank statement
-          </Link>{" "}
-          to see every vendor billing your card.
-        </div>
+        <EmptyState>No subscriptions found yet. Your statement shows every vendor billing your card.</EmptyState>
       </div>
     );
   }
@@ -124,7 +118,7 @@ export default function AuditPage() {
           <ul className="mt-2 space-y-1.5">
             {top.map((s) => (
               <li key={s.payee_id} className="flex items-center gap-2 text-sm">
-                <span className="w-36 shrink-0 truncate text-slate-700">{s.name}</span>
+                <span className="w-28 shrink-0 truncate text-slate-700 sm:w-36">{s.name}</span>
                 <span className="h-3 flex-1 rounded-sm bg-slate-100">
                   <span
                     className={`block h-3 rounded-sm ${s.price_rise ? "bg-orange-400" : "bg-violet-400"}`}
@@ -152,7 +146,7 @@ export default function AuditPage() {
         ))}
       </div>
 
-      <div className="mt-3 overflow-hidden rounded-lg border border-slate-200">
+      <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200">
         <table className="w-full text-sm">
           <thead className="whitespace-nowrap bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>

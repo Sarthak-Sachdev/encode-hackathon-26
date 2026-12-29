@@ -234,7 +234,7 @@ pres.addSection({ title: "Implementation" });
     ["Explainable", "Claude reads messy PDFs, emails and merchant names. Fixed rules give the verdict.", C.accent4],
     ["Private by design", "Account numbers are masked to the last 4 digits before storage and before any AI call.", C.accent1],
     ["Works offline", "Every AI step has a rule-based fallback, so the product and the demo never depend on the network.", C.accent3],
-    ["Tested", "99 automated tests against a deterministic demo dataset with known answers.", C.accent5],
+    ["Tested", "107 automated tests against a deterministic demo dataset with known answers.", C.accent5],
   ];
   cards.forEach(([h, b, col], i) => card(s, { x: 7.45, y: 1.35 + i * 1.3, w: 5.3, h: 1.18, head: h, body: b, color: col, headSize: 15, bodySize: 13 }));
   text(s, "Next.js + TypeScript + Tailwind · FastAPI + SQLite · Claude API (Anthropic SDK, structured outputs) · pdfplumber · rapidfuzz", {
@@ -242,7 +242,7 @@ pres.addSection({ title: "Implementation" });
   s.addNotes("[3:05–3:30] Next.js front end, FastAPI and SQLite behind it, and the Claude API with structured outputs. " +
     "The AI only extracts: invoice fields and merchant names. Eight deterministic rules decide, so every flag can be explained. " +
     "Account numbers are masked before anything reaches the AI, and every AI step has a fallback, so it runs offline. " +
-    "99 automated tests check it against ground truth.");
+    "107 automated tests check it against ground truth.");
 }
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation" });

@@ -27,7 +27,7 @@ AI only extracts fields and cleans up names; explainable rules decide. Account n
 
 ## Long version (~500 words)
 
-511 words, 3082 characters.
+511 words, 3083 characters.
 
 ---
 PayeeGuard: every pound leaving your business, checked.
@@ -44,5 +44,5 @@ Drafted actions. Each warning comes with a one-click email the owner checks and 
 
 The demo. On six months of fictional data for a made-up design agency, PayeeGuard flags a fake £1,330.80 invoice from a look-alike domain as High risk, because the supplier was paid 6 times before at a different bank account. Three genuine invoices come back Safe and two unusual ones get Caution. Spend Audit finds 23 subscriptions costing £754.77 a month, 2 price rises (Adobe +40%, Slack +20%), 2 breached vendors and 5 likely-unused tools worth about £981 a year.
 
-How it works. The AI (Claude) only extracts invoice fields and cleans up merchant names; deterministic rules decide every verdict, so each flag can be explained. Account numbers are masked to their last 4 digits before any AI call. Every AI step has a rule-based fallback, so the whole app runs offline with no API key. Built with Next.js, FastAPI, SQLite and the Claude API, with 99 automated tests checked against the demo's known answers.
+How it works. The AI (Claude) only extracts invoice fields and cleans up merchant names; deterministic rules decide every verdict, so each flag can be explained. Account numbers are masked to their last 4 digits before any AI call. Every AI step has a rule-based fallback, so the whole app runs offline with no API key. Built with Next.js, FastAPI, SQLite and the Claude API, with 107 automated tests checked against the demo's known answers.
 ---

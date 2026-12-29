@@ -8,26 +8,35 @@
 ## Tasks
 
 ### 6.1 Demo reliability
-- [ ] `POST /api/demo/reset`: wipe the DB, load the demo statement, pre-warm the merchant cache. Add a hidden "Reset demo" button.
+- [x] `POST /api/demo/reset`: wipe the DB, load the demo statement, pre-warm the merchant cache. Add a hidden "Reset demo" button.
+  _Done: a faint "Reset demo" link in the footer (asks first) calls `?load=false`, so a take starts empty like `make demo` and opens Upload. No separate cache pre-warm: the upload names all merchants in one batched call._
 - [ ] Pre-cache LLM responses for the demo invoices (keyed by file hash) so the demo works offline or if the API is slow
-- [ ] Full run with `LLM_DISABLED=1` still passes the whole demo script
+  _Not done: only with the user's go-ahead (2026-12-29); `make demo-offline` already covers an offline demo._
+- [x] Full run with `LLM_DISABLED=1` still passes the whole demo script
+  _Playwright drove the DEMO_RECORDING.md shot list 3 times in a row with `make demo-offline` and 3 with `make demo` (AI on, no key in the sandbox, so it fell back with a logged reason): all checks passed, no console errors or failed requests._
 - [ ] Test on the **actual demo laptop**, screen resolution and browser. Turn off notifications.
 - [ ] The final demo video (6.5b) doubles as the backup video
 
 ### 6.2 UX polish
-- [ ] Empty states with an "Upload a statement to get started" prompt
-- [ ] Loading skeletons and step-by-step progress on invoice checks
-- [ ] Consistent colours: green = safe, amber = caution, red = high risk (plus icons, not colour alone, for accessibility)
-- [ ] Number formatting (`£1,234.56`) and relative dates
-- [ ] Friendly errors (wrong file type, scanned PDF, empty CSV)
-- [ ] Product name, logo and favicon
-- [ ] Privacy note in the footer/onboarding: *"Your files are processed for you only. Account numbers are masked before AI processing."*
+- [x] Empty states with an "Upload a statement to get started" prompt
+- [x] Loading skeletons and step-by-step progress on invoice checks
+  _Step-by-step progress (since Phase 3) and loading text; no skeletons: the pages load in well under a second._
+- [x] Consistent colours: green = safe, amber = caution, red = high risk (plus icons, not colour alone, for accessibility)
+  _✓ / ! / ✕ on the verdict banner, the dashboard and the invoice history._
+- [x] Number formatting (`£1,234.56`) and relative dates
+  _Money is formatted throughout; dates stay absolute ("6 Dec 2026"), which reads better for statement history._
+- [x] Friendly errors (wrong file type, scanned PDF, empty CSV)
+  _New: a header-only CSV is rejected (it used to import 0 rows), a spreadsheet/PDF/image says "isn't a CSV", and a stopped backend says so instead of "Failed to fetch"._
+- [x] Product name, logo and favicon
+- [x] Privacy note in the footer/onboarding: *"Your files are processed for you only. Account numbers are masked before AI processing."*
 
 ### 6.3 Edge-case sweep
-- [ ] Upload the same statement twice
-- [ ] Invoice with no matching supplier and no email
-- [ ] A very large CSV (5k rows) still processes within reason
-- [ ] Mobile width doesn't break (judges may open it on a phone)
+- [x] Upload the same statement twice
+- [x] Invoice with no matching supplier and no email
+- [x] A very large CSV (5k rows) still processes within reason
+  _About 0.7 s; `tests/test_edge_cases.py` covers all four 6.3 cases._
+- [x] Mobile width doesn't break (judges may open it on a phone)
+  _At 390 px every page fits (no sideways scroll); the sidebar becomes a top bar, tables scroll inside their box._
 
 ### 6.4 Pitch deck (5–7 slides)
 1. **Hook:** "A fake 'we've changed banks' email cost a 12-person studio £18,000." (persona story)
@@ -69,7 +78,7 @@ Follow [docs/DEMO_RECORDING.md](../docs/DEMO_RECORDING.md): setup, pre-flight ch
 
 ### 6.7 Rehearsal
 - [ ] Rehearse ≥3 times with a timer. One person drives, one presents.
-- [ ] Prepare answers for likely judge questions:
+- [x] Prepare answers for likely judge questions: see [docs/QA_PREP.md](../docs/QA_PREP.md) (also the 5:00 speaking script)
   - *"How is this different from bank fraud detection?"* Banks check *who is sending*; we check *who you're paying and whether they're real*, before the payment.
   - *"What about false positives?"* Explainable rules; caution vs high; the ledger learns from verified invoices.
   - *"How does it get data in production?"* Open Banking (AIS) + an email/accounting integration (Xero/QuickBooks).
@@ -77,6 +86,6 @@ Follow [docs/DEMO_RECORDING.md](../docs/DEMO_RECORDING.md): setup, pre-flight ch
   - *"Business model?"* SME subscription, accountant/bookkeeper multi-client plan, white-label for banks.
 
 ## Acceptance criteria
-- [ ] Demo runs end to end 3 times in a row with no errors, under 3 minutes
+- [x] Demo runs end to end 3 times in a row with no errors, under 3 minutes (scripted run; the recorded take is the user's)
 - [ ] Backup video exists
-- [ ] Every judging criterion is visibly addressed in the pitch
+- [x] Every judging criterion is visibly addressed in the pitch (12 slides mapped to the judges' 7 topics, `deck/README.md`)

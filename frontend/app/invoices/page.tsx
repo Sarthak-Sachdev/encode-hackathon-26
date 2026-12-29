@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { InvoiceResultView } from "@/components/InvoiceResultView";
-import { api, money, type InvoiceResult, type InvoiceRow, type Verdict } from "@/lib/api";
+import { api, money, VERDICT_ICON, type InvoiceResult, type InvoiceRow, type Verdict } from "@/lib/api";
 
 const STEPS = ["Reading invoice", "Matching supplier", "Running 8 checks"];
 const DOT: Record<Verdict, string> = { safe: "bg-emerald-500", caution: "bg-amber-500", high_risk: "bg-red-600" };
@@ -58,14 +58,14 @@ export default function InvoiceCheckPage() {
   }
 
   return (
-    <div className="flex gap-8">
+    <div className="flex flex-col gap-8 lg:flex-row">
       <div className="min-w-0 flex-1">
         <h1 className="text-2xl font-bold">Invoice Check</h1>
         <p className="mt-1 text-slate-600">
           Check an invoice against everything you have paid before, in seconds, before the money leaves.
         </p>
 
-        <div className="mt-5 grid grid-cols-2 gap-4">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -151,7 +151,7 @@ export default function InvoiceCheckPage() {
         )}
       </div>
 
-      <aside className="w-64 shrink-0">
+      <aside className="shrink-0 lg:w-64">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Checked invoices</h2>
         {history.length === 0 && <p className="mt-2 text-sm text-slate-400">None yet.</p>}
         <ul className="mt-2 space-y-1">
@@ -163,7 +163,14 @@ export default function InvoiceCheckPage() {
                   result?.invoice.id === h.id ? "bg-slate-100" : ""
                 }`}
               >
-                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${h.verdict ? DOT[h.verdict] : "bg-slate-300"}`} />
+                <span
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${
+                    h.verdict ? DOT[h.verdict] : "bg-slate-300"
+                  }`}
+                  aria-label={h.verdict ?? "not checked"}
+                >
+                  {h.verdict && VERDICT_ICON[h.verdict]}
+                </span>
                 <span className="min-w-0 flex-1 truncate">
                   {h.supplier_name ?? h.file_name}
                   <span className="block text-xs text-slate-500">

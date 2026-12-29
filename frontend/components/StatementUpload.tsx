@@ -87,7 +87,7 @@ function SummaryToast({ summary, onClose }: { summary: IngestSummary; onClose: (
   return (
     <div
       role="status"
-      className="fixed bottom-6 right-6 z-50 w-96 rounded-xl border border-emerald-200 bg-white p-4 shadow-lg"
+      className="fixed right-4 bottom-4 left-4 z-50 rounded-xl sm:left-auto sm:w-96 border border-emerald-200 bg-white p-4 shadow-lg"
     >
       <div className="flex items-start justify-between">
         <p className="font-semibold text-emerald-800">Statement imported</p>

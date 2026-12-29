@@ -7,6 +7,6 @@
     { "n": 3, "name": "Invoice Check", "status": "done", "detail": "Field extraction + 8 explainable fraud rules" },
     { "n": 4, "name": "Spend Audit", "status": "done", "detail": "Subscriptions, price rises, breaches, unused tools" },
     { "n": 5, "name": "Actions", "status": "done", "detail": "Drafted verification, cancellation, GDPR emails" },
-    { "n": 6, "name": "Polish + demo", "status": "next", "detail": "UI polish, demo video, final deck" }
+    { "n": 6, "name": "Polish + demo", "status": "next", "detail": "Polish, mobile and demo reliability done; demo video next" }
   ]
 }

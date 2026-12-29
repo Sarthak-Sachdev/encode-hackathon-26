@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Footer } from "@/components/Footer";
 import { Sidebar } from "@/components/Sidebar";
 import "./globals.css";
 
@@ -14,9 +15,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full bg-white text-slate-900">
+      <body className="flex min-h-full flex-col bg-white text-slate-900 md:flex-row">
         <Sidebar />
-        <main className="flex-1 p-8">{children}</main>
+        <div className="flex min-w-0 flex-1 flex-col p-4 md:p-8">
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </div>
       </body>
     </html>
   );

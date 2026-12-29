@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { spawn, execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { rmSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 
 const deck = dirname(fileURLToPath(import.meta.url));
 const repo = join(deck, "..");
@@ -41,7 +41,7 @@ const SHOTS = {
     fullPage: true,
     clip: { x: 240, y: 300, width: 900, height: 600 },
   },
-  // Phase 5: the drafted verification email for the fake invoice. Keep it last: it makes the window taller.
+  // Phase 5: the drafted verification email for the fake invoice. It makes the window taller, so only the dashboard follows it.
   "actions-verify": {
     path: "/invoices",
     prepare: async (page) => {
@@ -51,6 +51,34 @@ const SHOTS = {
       await page.getByRole("dialog").getByText("Checklist").waitFor();
     },
     clip: { x: 336, y: 24, width: 768, height: 836 },
+  },
+  // Phase 6: the Dashboard after a demo run (for the README). Rebuilds its own data through the API,
+  // so the earlier shots' repeated checks don't show: one genuine and one fake invoice, two drafts.
+  dashboard: {
+    path: "/",
+    prepare: async (page) => {
+      const post = async (path, init) => {
+        const r = await fetch(BACKEND + path, { method: "POST", ...init });
+        if (!r.ok) throw new Error(`${path} failed: ${r.status}`);
+        return r.json();
+      };
+      await post("/api/demo/reset");
+      let fraudId;
+      for (const name of ["legit_acme_ACME-2026-037", "fraud_acme_ACME-2026-038"]) {
+        const body = new FormData();
+        body.append("invoice", new Blob([readFileSync(join(repo, "sample-data/invoices", `${name}.pdf`))]), `${name}.pdf`);
+        body.append("email_file", new Blob([readFileSync(join(repo, "sample-data/emails", `${name}.eml`))]), `${name}.eml`);
+        fraudId = (await post("/api/invoices", { body })).invoice.id;
+      }
+      const json = (o) => ({ headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) });
+      const payees = await (await fetch(`${BACKEND}/api/payees`)).json();
+      const pixel = payees.find((p) => p.canonical_name === "PixelVault Stock");
+      await post("/api/actions/draft", json({ type: "gdpr_delete", payee_id: pixel.id }));
+      await post("/api/actions/draft", json({ type: "verify_supplier", invoice_id: fraudId }));
+      await page.reload({ waitUntil: "networkidle" });
+      await page.waitForSelector("text=Drafted actions");
+    },
+    clip: { x: 224, y: 0, width: 1216, height: 900 },
   },
 };
 
