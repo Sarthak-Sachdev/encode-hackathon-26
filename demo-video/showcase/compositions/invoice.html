@@ -1,0 +1,164 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #iv-cursor { position: absolute; left: 0; top: 0; width: 64px; height: 64px; z-index: 5; }
+    .iv-big { position: absolute; font-family: "IBM Plex Mono", monospace; font-size: 72px; font-weight: 500; color: #e5483d; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="invoice" data-width="1920" data-height="1080">
+    <div class="pg-chap" id="iv-chap">INVOICE CHECK</div>
+
+    <!-- a: drop in the PDF and its email (real Invoice Check screen) -->
+    <div class="pg-step" id="iv-a">
+      <div class="pg-head"><span class="pg-num">02</span><span class="pg-txt">Should I pay this invoice?</span></div>
+      <div class="pg-box" id="iv-ready" style="left: 200px; top: 300px; width: 1653px; height: 368px">
+        <img class="crop" src="assets/crops/invoice-ready.png" alt="" />
+        <div class="pg-hl" id="iv-files" style="left: 4px; top: 298px; width: 786px; height: 50px"></div>
+        <div class="pg-hl" id="iv-btn" style="left: 1320px; top: 290px; width: 212px; height: 68px"></div>
+      </div>
+      <div class="pg-cap" id="iv-acap" style="left: 200px; top: 730px">The PDF, plus the email it came with</div>
+      <svg id="iv-cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2 L4 19 L8.6 14.8 L11.6 21.6 L14.6 20.3 L11.7 13.6 L18 13.6 Z" fill="#f4f1ea" stroke="#0e0e0c" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </div>
+
+    <!-- b: a genuine invoice -->
+    <div class="pg-step" id="iv-b">
+      <div class="pg-head"><span class="pg-num">02</span><span class="pg-txt">A genuine invoice</span></div>
+      <div class="pg-sub">ACME-2026-037 · £1,196.40 · from acme.co.uk</div>
+      <div class="pg-box" id="iv-safe" style="left: 200px; top: 280px; width: 1482px; height: 604px">
+        <img class="crop" src="assets/crops/safe.png" alt="" />
+      </div>
+    </div>
+
+    <!-- c1: the fake invoice PDF (fictional demo data) -->
+    <div class="pg-step" id="iv-c1">
+      <div class="pg-head"><span class="pg-num">02</span><span class="pg-txt">Same supplier name. Different story.</span></div>
+      <div class="pg-sub">ACME-2026-038 · £1,330.80</div>
+      <div class="pg-box" id="iv-strip" style="left: 200px; top: 265px; width: 1000px; height: 200px">
+        <img class="crop" src="assets/crops/pdf-strip.png" alt="" />
+        <div class="pg-hl" id="iv-hl-mail" style="left: 44px; top: 142px; width: 376px; height: 52px"></div>
+      </div>
+      <div class="pg-tag" id="iv-tag-mail" style="left: 1236px; top: 395px">&larr; look-alike sender</div>
+      <div class="pg-box" id="iv-pay" style="left: 200px; top: 490px; width: 1536px; height: 474px">
+        <img class="crop" src="assets/crops/pdf-pay.png" alt="" />
+        <div class="pg-hl" id="iv-hl-sort" style="left: 50px; top: 118px; width: 314px; height: 54px"></div>
+        <div class="pg-tag" id="iv-tag-sort" style="left: 392px; top: 124px">&larr; new bank details</div>
+        <div class="pg-hl" id="iv-hl-note" style="left: 22px; top: 376px; width: 1266px; height: 90px"></div>
+        <div class="pg-tag" id="iv-tag-note" style="left: 1306px; top: 400px">&larr; urgency</div>
+      </div>
+    </div>
+
+    <!-- c2: the evidence, against the ledger (real result screen) -->
+    <div class="pg-step" id="iv-c2">
+      <div class="pg-head"><span class="pg-num">02</span><span class="pg-txt">Checked against 6 past payments</span></div>
+      <div class="pg-box" id="iv-rows" style="left: 200px; top: 268px; width: 1472px; height: 674px">
+        <img class="crop" src="assets/crops/fraud-rows.png" alt="" />
+      </div>
+      <div class="pg-mark" id="iv-mk1" style="left: 172px; top: 334px; height: 304px"></div>
+      <div class="pg-mark" id="iv-mk2" style="left: 172px; top: 646px; height: 296px"></div>
+    </div>
+
+    <!-- c3: the verdict -->
+    <div class="pg-step" id="iv-c3">
+      <div class="pg-head"><span class="pg-num">02</span><span class="pg-txt">Verdict before you pay</span></div>
+      <div class="pg-paper" id="iv-paper" style="left: 176px; top: 250px; width: 1170px; height: 548px"></div>
+      <div class="pg-box" id="iv-body" style="left: 200px; top: 475px; width: 1120px; height: 298px">
+        <img class="crop" src="assets/crops/fraud-body.png" alt="" />
+      </div>
+      <div class="pg-box" id="iv-stamp" style="left: 204px; top: 268px; width: 749px; height: 207px">
+        <img class="crop" src="assets/crops/fraud-stamp.png" alt="" />
+      </div>
+      <div class="pg-box" id="iv-card" style="left: 1372px; top: 268px; width: 449px; height: 335px">
+        <img class="crop" src="assets/crops/fraud-card.png" alt="" />
+      </div>
+      <div class="pg-note" id="iv-c3note" style="left: 1372px; top: 640px; width: 440px"><b>Every warning shows its evidence.</b></div>
+    </div>
+
+    <!-- d: an unusual invoice from a known supplier -->
+    <div class="pg-step" id="iv-d">
+      <div class="pg-head"><span class="pg-num">02</span><span class="pg-txt">Not fake, just unusual</span></div>
+      <div class="pg-sub">LP-096 · Lumen Photography</div>
+      <div class="pg-box" id="iv-ch" style="left: 200px; top: 270px; width: 1248px; height: 384px">
+        <img class="crop" src="assets/crops/caution-head.png" alt="" />
+      </div>
+      <div class="pg-box" id="iv-cr" style="left: 200px; top: 674px; width: 1248px; height: 264px">
+        <img class="crop" src="assets/crops/caution-row.png" alt="" />
+        <div class="pg-hl" id="iv-hl-was" style="left: 532px; top: 86px; width: 250px; height: 50px"></div>
+        <div class="pg-hl" id="iv-hl-now" style="left: 896px; top: 86px; width: 142px; height: 50px"></div>
+      </div>
+      <div class="iv-big" id="iv-d-big" style="left: 1500px; top: 690px">£2,376</div>
+      <div class="pg-note" id="iv-d-note" style="left: 1500px; top: 790px; width: 320px">vs a usual <b>£945</b>: check first</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const bin = { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" };
+    const bout = { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" };
+    const show = (sel, t) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t);
+    const head = (step, t) => {
+      tl.fromTo(step + " .pg-head", { opacity: 0, filter: "blur(8px)" }, bin, t);
+      if (document.querySelector(step + " .pg-sub")) tl.fromTo(step + " .pg-sub", { opacity: 0 }, { opacity: 1, duration: 0.25 }, t + 0.1);
+    };
+    const hl = (box, tag, t) => {
+      tl.fromTo(box, { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.25, ease: "power3.out" }, t);
+      if (tag) tl.fromTo(tag, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.25, ease: "expo.out" }, t + 0.1);
+    };
+    tl.fromTo("#iv-chap", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+
+    // a 0 - 2.7: the files are in, the cursor clicks "Check invoice"
+    head("#iv-a", 0.15);
+    tl.fromTo("#iv-ready", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.25);
+    hl("#iv-files", null, 0.75);
+    tl.fromTo("#iv-acap", { opacity: 0, filter: "blur(8px)" }, bin, 0.6);
+    tl.fromTo("#iv-cursor", { x: 1960, y: 1120 }, { x: 1616, y: 619, duration: 0.6, ease: "power3.out" }, 1.0);
+    tl.to("#iv-cursor", { scale: 0.82, duration: 0.08, ease: "power2.in" }, 1.7);
+    tl.to("#iv-cursor", { scale: 1, duration: 0.14, ease: "power2.out" }, 1.78);
+    hl("#iv-btn", null, 1.78);
+    tl.to("#iv-a", bout, 2.55);
+
+    // b 2.75 - 5.5: safe to pay
+    show("#iv-b", 2.75);
+    head("#iv-b", 2.77);
+    tl.fromTo("#iv-safe", { opacity: 0, y: 30, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "expo.out" }, 2.85);
+    tl.to("#iv-b", bout, 5.35);
+
+    // c1 5.55 - 8.2: what the fake invoice says
+    show("#iv-c1", 5.55);
+    head("#iv-c1", 5.57);
+    tl.fromTo("#iv-strip", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 5.65);
+    tl.fromTo("#iv-pay", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 5.75);
+    hl("#iv-hl-mail", "#iv-tag-mail", 6.2);
+    hl("#iv-hl-sort", "#iv-tag-sort", 6.6);
+    hl("#iv-hl-note", "#iv-tag-note", 7.0);
+    tl.to("#iv-c1", bout, 8.05);
+
+    // c2 8.25 - 10.8: evidence rows reveal one by one
+    show("#iv-c2", 8.25);
+    head("#iv-c2", 8.27);
+    tl.fromTo("#iv-rows", { clipPath: "inset(0px 0px 674px 0px)" }, { clipPath: "inset(0px 0px 608px 0px)", duration: 0.25, ease: "power2.out" }, 8.35);
+    tl.to("#iv-rows", { clipPath: "inset(0px 0px 304px 0px)", duration: 0.45, ease: "power2.out" }, 8.6);
+    tl.fromTo("#iv-mk1", { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: "power3.out" }, 8.65);
+    tl.to("#iv-rows", { clipPath: "inset(0px 0px 0px 0px)", duration: 0.45, ease: "power2.out" }, 9.45);
+    tl.fromTo("#iv-mk2", { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: "power3.out" }, 9.5);
+    tl.to("#iv-c2", bout, 10.65);
+
+    // c3 10.85 - 13.2: the stamp lands
+    show("#iv-c3", 10.85);
+    head("#iv-c3", 10.87);
+    tl.fromTo("#iv-paper", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 10.92);
+    tl.fromTo("#iv-body", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 10.95);
+    tl.fromTo("#iv-stamp", { opacity: 0, scale: 1.4, rotation: -5 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.26, ease: "power4.in" }, 11.25);
+    tl.fromTo("#iv-card", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, 11.6);
+    tl.fromTo("#iv-c3note", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 11.7);
+    tl.to("#iv-c3", bout, 13.1);
+
+    // d 13.3 - 18: caution
+    show("#iv-d", 13.3);
+    head("#iv-d", 13.32);
+    tl.fromTo("#iv-ch", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 13.4);
+    tl.fromTo("#iv-cr", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 13.6);
+    hl("#iv-hl-was", null, 14.2);
+    hl("#iv-hl-now", null, 14.5);
+    tl.fromTo("#iv-d-big", { opacity: 0, filter: "blur(8px)" }, bin, 14.7);
+    tl.fromTo("#iv-d-note", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 14.9);
+    window.__timelines["invoice"] = tl;
+  </script>
+</template>
