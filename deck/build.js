@@ -19,6 +19,7 @@ const IMAGES = {
   spendAudit: { file: A("app-audit.png"), ratio: 1190 / 670, concept: false },
   gpam: { file: A("sketch-gpam.png"), ratio: 16 / 9, concept: false },
   payeeNotion: { file: A("app-payee-notion.png"), ratio: 1210 / 810, concept: false },
+  actions: { file: A("app-actions-verify.png"), ratio: 768 / 836, concept: false },
   pdfLegit: { file: A("pdf-legit_acme_ACME-2026-037.png"), ratio: 910 / 1287 },
   pdfFraud: { file: A("pdf-fraud_acme_ACME-2026-038.png"), ratio: 910 / 1287 },
 };
@@ -185,10 +186,9 @@ pres.addSection({ title: "Key features" });
   text(s, rules.map((r, i) => ({ text: r, options: { bullet: true, breakLine: i < rules.length - 1 } })), {
     x: 8.95, y: 2.0, w: 3.8, h: 3.1, fontSize: 15, paraSpaceAfter: 5, valign: "top", objectName: "rules list" });
   stat(s, { x: 8.95, y: 5.05, w: 3.8, big: "6 / 6", small: "demo invoices get the expected verdict", color: C.accent1, name: "accuracy" });
-  s.addNotes("[1:40–2:30] Drop in the invoice and its email. In under a second: high risk. The bank details differ from the 6 previous " +
+  s.addNotes("[1:40–2:20] Drop in the invoice and its email. In under a second: high risk. The bank details differ from the 6 previous " +
     "payments, the domain imitates acme.co.uk, and the wording is pressure. Each flag shows previously versus this invoice. " +
-    "Genuine invoices come back green. A brand-new supplier asking £1,450 the same day gets caution, and so does an " +
-    "invoice for more than double the usual amount. Rules decide the verdict, so it is explainable and repeatable.");
+    "Genuine invoices come back green; a brand-new supplier asking £1,450 gets caution. Rules decide, so it is explainable and repeatable.");
 }
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Key features" });
@@ -202,10 +202,27 @@ pres.addSection({ title: "Key features" });
     ["Likely unused", "Dropbox when Google Drive is already paid for, or a tool still billed after a £1 trial", C.accent6],
   ];
   finds.forEach(([h, b, col], i) => card(s, { x: 8.95, y: 1.45 + i * 1.55, w: 3.8, h: 1.4, head: h, body: b, color: col, headSize: 16, bodySize: 13 }));
-  s.addNotes("[2:30–2:55] The same ledger audits the card: about £755 a month on 23 subscriptions in the demo company, " +
-    "2 breached vendors, 2 price rises (Adobe +40%, Slack +20%), and about £981 a year in tools that look unused: " +
-    "Zoom and Dropbox duplicate Google Workspace, and three tools are still billed after a £1 trial. The owner confirms each one. " +
-    "Next, one click drafts the cancellation or the GDPR deletion request.");
+  s.addNotes("[2:20–2:40] The same ledger audits the card: about £755 a month on 23 subscriptions in the demo company, " +
+    "2 breached vendors, 2 price rises (Adobe +40%, Slack +20%), and about £981 a year in tools that look unused. " +
+    "The owner confirms each one.");
+}
+{
+  const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Key features" });
+  title(s, "Drafted actions: from warning to a ready email");
+  image(s, "actions", { x: M, y: 1.3, w: 4.6, h: 5.1, name: "drafted email screenshot" });
+  text(s, "Live app: the verification email for the fake Acme invoice", { x: M, y: 6.45, w: 4.6, h: 0.3, fontSize: 11,
+    italic: true, color: C.accent6, objectName: "actions caption" });
+  const acts = [
+    ["Verify with the supplier", "addressed from your own records, never the invoice; call on your number, then report to Report Fraud", C.accent2],
+    ["Cancel a subscription", "for unused tools and price rises, with what to check on the next statement", C.accent3],
+    ["Data-deletion request", "UK GDPR Article 17 erasure for breached or dropped vendors", C.accent4],
+    ["You send it", "the app never sends. Replying to the fraudster's domain is blocked. AI wording is fact-checked, or the template is used", C.accent1],
+  ];
+  acts.forEach(([h, b, col], i) => card(s, { x: 5.6, y: 1.3 + i * 1.3, w: 7.15, h: 1.18, head: h, body: b, color: col, headSize: 15, bodySize: 13 }));
+  s.addNotes("[2:40–3:05] A warning is only useful if you act on it. One click drafts the email: here, to Acme's real address " +
+    "from your records, not the look-alike one, with a checklist to call them on the number you already have. " +
+    "The same works for cancelling a subscription and asking a breached vendor to delete your data. " +
+    "PayeeGuard never sends anything, and it won't let you write back to the fraudster.");
 }
 
 pres.addSection({ title: "Implementation" });
@@ -217,15 +234,15 @@ pres.addSection({ title: "Implementation" });
     ["Explainable", "Claude reads messy PDFs, emails and merchant names. Fixed rules give the verdict.", C.accent4],
     ["Private by design", "Account numbers are masked to the last 4 digits before storage and before any AI call.", C.accent1],
     ["Works offline", "Every AI step has a rule-based fallback, so the product and the demo never depend on the network.", C.accent3],
-    ["Tested", "76 automated tests against a deterministic demo dataset with known answers.", C.accent5],
+    ["Tested", "99 automated tests against a deterministic demo dataset with known answers.", C.accent5],
   ];
   cards.forEach(([h, b, col], i) => card(s, { x: 7.45, y: 1.35 + i * 1.3, w: 5.3, h: 1.18, head: h, body: b, color: col, headSize: 15, bodySize: 13 }));
   text(s, "Next.js + TypeScript + Tailwind · FastAPI + SQLite · Claude API (Anthropic SDK, structured outputs) · pdfplumber · rapidfuzz", {
     x: M, y: 5.85, w: 6.6, h: 0.8, fontSize: 13, color: C.accent6, objectName: "stack" });
-  s.addNotes("[2:55–3:25] Next.js front end, FastAPI and SQLite behind it, and the Claude API with structured outputs. " +
+  s.addNotes("[3:05–3:30] Next.js front end, FastAPI and SQLite behind it, and the Claude API with structured outputs. " +
     "The AI only extracts: invoice fields and merchant names. Eight deterministic rules decide, so every flag can be explained. " +
     "Account numbers are masked before anything reaches the AI, and every AI step has a fallback, so it runs offline. " +
-    "76 automated tests check it against ground truth.");
+    "99 automated tests check it against ground truth.");
 }
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation" });
@@ -252,7 +269,7 @@ pres.addSection({ title: "Implementation" });
   pts.forEach(([h, b, col], i) => card(s, { x: 8.75, y: 1.4 + i * 1.5, w: 4.0, h: 1.38, head: h, body: b, color: col, headSize: 15, bodySize: 13 }));
   text(s, "One stopped fake invoice (£1,331 in the demo) covers the AI cost many times over.", {
     x: M, y: 5.95, w: W - 2 * M, h: 0.5, fontSize: 17, bold: true, color: C.text2, objectName: "cost takeaway" });
-  s.addNotes("[3:25–3:55] It is cheap to run. Checking an invoice costs under 5 cents of AI, a statement under 7, " +
+  s.addNotes("[3:30–3:55] It is cheap to run. Checking an invoice costs under 5 cents of AI, a statement under 7, " +
     "so a typical small business costs about a dollar a month. Offline mode costs nothing. Hosting is one small server. " +
     "These are upper estimates from Anthropic's published prices; we haven't metered live calls yet. " +
     "And it works with the CSV and PDF files businesses already have.");
@@ -285,7 +302,7 @@ pres.addSection({ title: "Team" });
     ["Product and pitch", "problem research, demo company and data, this deck, the demo video", C.accent1],
     ["Backend and data", "FastAPI, payee ledger, statement parsing, recurring-charge detection", C.accent4],
     ["AI and risk", "Claude extraction with fallbacks, PII masking, the 8 fraud rules", C.accent2],
-    ["Frontend and UX", "Next.js app: upload, payees, Invoice Check, Spend Audit", C.accent3],
+    ["Frontend and UX", "Next.js app: upload, payees, Invoice Check, Spend Audit, drafted emails", C.accent3],
   ];
   roles.forEach(([h, b, col], i) => card(s, { x: M + (i % 2) * 3.55, y: 1.35 + Math.floor(i / 2) * 1.6, w: 3.4, h: 1.45, head: h, body: b, color: col, headSize: 15, bodySize: 12 }));
   image(s, "gpam", { x: 7.85, y: 1.35, w: 4.9, h: 2.75, name: "workflow sketch" });

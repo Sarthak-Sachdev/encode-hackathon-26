@@ -70,11 +70,23 @@ From the same ledger, PayeeGuard lists every subscription billing the business a
 
 ![Spend Audit: monthly spend, breached vendors, price rises and potential savings](deck/assets/app-audit.png)
 
-### Next: drafted actions (not built yet)
+### 3. Drafted actions: the app drafts, you send
 
-One-click drafted emails: verify an invoice with the supplier on a number you already have,
-cancel a subscription, and a GDPR data-deletion request to a breached vendor. The buttons are in
-the app but disabled ("coming soon"). This is the next build phase.
+Every warning comes with a one-click email you can edit, copy or open in your email app, plus a
+checklist:
+- **Verify with the supplier** (Invoice Check, on Caution or High risk): addressed to the
+  supplier's contact **from your own records**, never the address on the invoice, and the call
+  step uses the phone number from your records. If you type the suspicious sender's domain into
+  the To field, the app blocks sending. The checklist ends with reporting fraud to your bank and to
+  [Report Fraud](https://www.reportfraud.police.uk/) (which replaced Action Fraud in December 2025).
+- **Cancel a subscription** (Spend Audit, likely-unused tools and price rises).
+- **Data-deletion request** under UK GDPR Article 17 (Spend Audit, breached vendors and tools you
+  marked "Not used"), marked as a template, not legal advice.
+
+PayeeGuard never sends anything itself. Placeholders such as `{{your_name}}` are highlighted for
+you to fill in.
+
+![Drafted verification email for the fake invoice, addressed to the real supplier](deck/assets/app-actions-verify.png)
 
 ## The demo, in numbers
 
@@ -108,14 +120,16 @@ them.
 
 ![Architecture sketch](deck/assets/sketch-architecture.png)
 
-_Concept sketch of the data flow. The "Drafted emails" box is the next phase, not built yet._
-
 - **The AI extracts; rules decide.** Claude reads invoice fields and cleans up merchant names.
   Every risk verdict comes from deterministic rules in
   [`backend/app/invoice/risk_rules.py`](backend/app/invoice/risk_rules.py), so each flag has a
   plain-English reason and the same
   invoice fields always give the same verdict. Scoring: any High flag
   → High risk; otherwise Medium = 40 points, Low = 15, and 40 or more → Caution.
+- **Drafted emails are fact-checked.** Each email starts from a template filled from your data.
+  The AI may reword it, but its version is used only if it keeps every fact and adds no number,
+  email address, link or domain; otherwise the template is sent to you instead. The AI never
+  chooses the recipient.
 - **Private by default.** Account numbers are masked to their last 4 digits when the statement
   is parsed, and invoice text is masked before any AI call. The bank details the checks compare come
   from local parsing, never from the model.
@@ -146,7 +160,7 @@ check every AI step live and `make demo` (or `make dev`) to run the app. API doc
 http://localhost:8000/docs.
 
 ```bash
-make test    # 76 backend tests + frontend lint
+make test    # 99 backend tests + frontend lint
 make data    # regenerate the fictional demo data (byte-identical)
 ```
 
@@ -169,8 +183,8 @@ make data    # regenerate the fictional demo data (byte-identical)
 | 2 | Payee ledger: statement upload, merchant clean-up, recurring charges | ✅ done |
 | 3 | Invoice Check: field extraction + 8 explainable fraud checks | ✅ done |
 | 4 | Spend Audit: subscriptions, price rises, breaches, unused tools | ✅ done |
-| 5 | Drafted actions: verification, cancellation, GDPR deletion emails | next |
-| 6 | Polish + demo video ([how to record](docs/DEMO_RECORDING.md)) | to do |
+| 5 | Drafted actions: verification, cancellation, GDPR deletion emails | ✅ done |
+| 6 | Polish + demo video ([how to record](docs/DEMO_RECORDING.md)) | next |
 
 The full plan is in [planning/](planning/README.md).
 
@@ -187,7 +201,9 @@ The full plan is in [planning/](planning/README.md).
 - **"Likely unused" is a suggestion:** a statement can't show whether anyone logs in, so the
   owner confirms each tool.
 - **Single user, local:** no login or multi-company support; data lives in a local SQLite file.
-- Drafted emails (Phase 5) aren't built yet.
+- **Drafted emails:** supplier contacts come from a demo supplier list
+  ([`sample-data/suppliers.json`](sample-data/suppliers.json)); for vendors you add the address
+  yourself. You fill in your own name and account details before sending.
 
 ## Repo layout
 

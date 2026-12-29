@@ -1,18 +1,18 @@
 # Session handoff: PayeeGuard
 
-_Last updated: 2026-12-29, after the project description. Next: Phase 5 drafted emails (ask the user first)._
+_Last updated: 2026-12-29, after Phase 5 (drafted actions). Next: Phase 6 polish (ask the user first)._
 
 ## Start here
 1. Read `CLAUDE.md` (workflow rules and the GPAM stack) and `planning/README.md`.
 2. PRs #2–#7 (Phases 0–3, deck, graph) are merged into `main`; Phase 4 is in its own PR. Start the new phase's branch from the latest `main` (`git fetch origin main` first: a local `origin/main` can be stale). The user opens a PR per stage and merges it themselves, often while work continues: before each push, check the PR's state with `gh api repos/Sarthak-Sachdev/encode-hackathon-26/pulls/<n>`, and if it was merged, rebase onto `main` and open a new PR.
-3. Phases 0–4 and the project description are done. Next: Phase 5 (see Next below). Ask the user before starting it.
+3. Phases 0–5 and the project description are done. Next: Phase 6 polish (see Next below). Ask the user before starting it.
 4. Read the memory notes too (hackathon rules, deck and solo-team notes).
 5. Find your way round the code with the **graphify graph** (`graphify-out/`, see CLAUDE.md): start from `GRAPH_REPORT.md`, then `graphify def / callers / tests / outline` instead of reading whole files. Refresh it with `make graph` at the end of every phase. The user asked for this, and for a GitHub sync check each phase.
 
 ## Deadline
 Evaluation: **30 Dec 2026, 10:00 PM**, 5 min pitch + 3 min Q&A. Mandatory submissions: GitHub link, demo video, project description, PPT. Rules and slide mapping: `deck/README.md`. The user wants **each stage perfect before moving to the next**: finish, verify, update the deck, then ask before starting the next phase.
 
-Still to do before the deadline, in order: Phase 5 drafted emails (if time allows) → polish. The project description is done (`README.md`, `docs/PROJECT_DESCRIPTION.md`). The user records the demo video and submits.
+Still to do before the deadline: Phase 6 polish. The project description (`README.md`, `docs/PROJECT_DESCRIPTION.md`) and Phase 5 are done. The user records the demo video and submits.
 
 ## About the user
 - **Solo team**, building for the Encode hackathon (Open Innovation track). Usually **away from their computer**, following in the Claude app, so send deliverables as files (`SendUserFile`, status `proactive`).
@@ -24,7 +24,7 @@ Still to do before the deadline, in order: Phase 5 drafted emails (if time allow
 | Area | State |
 |---|---|
 | `planning/` | Phases 0–7 with tasks, acceptance criteria, risks. Phase 0 and 1 boxes ticked (a few honest leftovers unticked). |
-| `backend/` | FastAPI + SQLModel. Tables for every model in `planning/01-architecture.md`. `app/llm/client.py`: `complete_json` / `complete_text` with mandatory fallback; `LLM_DISABLED=1` forces fallbacks. Endpoints: `/api/health`, `/api/health/llm`, `POST /api/statements`, `GET /api/payees` (`?category=&recurring=`), `GET /api/payees/{id}`, `POST /api/demo/reset` (wipes and loads the demo statement; `?load=false` only wipes), `POST /api/invoices` (PDF + optional `email_file` .eml or `email_text`), `GET /api/invoices`, `GET /api/invoices/{id}`, `POST /api/invoices/{id}/recheck` (corrected fields), `POST /api/invoices/{id}/verify`. 76 pytest tests pass. Spend Audit endpoints: see Phase 4 below. |
+| `backend/` | FastAPI + SQLModel. Tables for every model in `planning/01-architecture.md`. `app/llm/client.py`: `complete_json` / `complete_text` with mandatory fallback; `LLM_DISABLED=1` forces fallbacks. Endpoints: `/api/health`, `/api/health/llm`, `POST /api/statements`, `GET /api/payees` (`?category=&recurring=`), `GET /api/payees/{id}`, `POST /api/demo/reset` (wipes and loads the demo statement; `?load=false` only wipes), `POST /api/invoices` (PDF + optional `email_file` .eml or `email_text`), `GET /api/invoices`, `GET /api/invoices/{id}`, `POST /api/invoices/{id}/recheck` (corrected fields), `POST /api/invoices/{id}/verify`. 99 pytest tests pass. Spend Audit endpoints: see Phase 4 below; drafted actions: Phase 5 below. |
 | Invoice Check (Phase 3) | `invoice/extractor.py` (pdfplumber text, email parsing, regex fields; AI extraction on masked text, regex fills gaps and supplies bank details) → `invoice/service.py` (supplier match: known domain, else name ratio ≥ 85) → `invoice/risk_rules.py` (8 pure rules over a `Context`) → `invoice/verdict.py`. All 6 demo invoices give the expected verdict and rule IDs. |
 | Ledger (Phase 2) | `ingest/csv_parser.py` + `pii_mask.py` (accounts masked to last 4 on parse) → `ingest/statement.py` (dedupe on date+amount+description) → `ledger/payee_builder.py` rebuilds every payee from all transactions on each upload. Naming: `ledger/directory.py` (seed directory) → `merchant_cache` → clean-up + rapidfuzz → one batched AI call (`ledger/normaliser.py`). Transfers group by sort code + last 4; supplier names/domains from `sample-data/suppliers.json`. `ledger/recurring.py`: weekly/monthly/annual, CV < 20% (utilities exempt). |
 | `frontend/` | Next.js 16 + Tailwind (no shadcn: its registry is blocked here). Sidebar shell; Dashboard shows backend/AI status; `/upload` (drag-and-drop + summary toast + "Load demo statement"); `/payees` (filters, table, detail drawer with merged raw descriptions). `/invoices` (drop the PDF and .eml together or paste the email, verdict banner, flags with Previously/This invoice evidence, editable fields + re-run, Mark as verified, history). `/audit` Spend Audit and a real Dashboard (Phase 4). `devIndicators: false` hides the dev badge. |
@@ -58,8 +58,17 @@ Still to do before the deadline, in order: Phase 5 drafted emails (if time allow
 - **Live AI check:** `make check-llm` (`backend/app/check_ai.py`) runs the ping, invoice extraction, the merchant-name batch and the overlap suggestion for real, prints `live AI` or `FALLBACK` per step, and exits 1 if any step fell back. It can't pass in a cloud session: a Claude API key can't be saved as a network secret for api.anthropic.com. **The user must run it on their own machine** with `ANTHROPIC_API_KEY` in `.env` (or `ant auth login`).
 
 ## Next (ask the user before starting each)
-1. **Phase 5: drafted emails** (verification, cancellation, GDPR deletion). Wire up the disabled buttons on `/audit` and Invoice Check. When it's done, update the README (features, Status table, "Next" and limits sections) and `docs/PROJECT_DESCRIPTION.md` (the last paragraph of each version says drafted emails are next), keeping the word counts in step.
-2. Polish (Phase 6). Optionally add a dashboard screenshot to the deck and README.
+1. **Phase 6: polish** (`planning/phase-6-polish-and-demo.md`). Optional: a dashboard screenshot for the deck and README; an "Actions" history list on the Dashboard (`GET /api/actions` is ready).
+2. Keep `README.md` and `docs/PROJECT_DESCRIPTION.md` in step with any change (word counts are at the top of each version).
+
+## Phase 5: drafted actions (done, 2026-12-29)
+- `backend/app/actions/email_drafter.py`: `verify_supplier`, `cancel_subscription`, `gdpr_delete`. Plain-Python templates (no Jinja) filled from the DB. `POST /api/actions/draft` `{type, invoice_id | payee_id}` returns `to`, `to_note`, `blocked_domains`, `subject`, `body`, `checklist`, `notes`, `source`, and stores a `DraftAction`. `GET /api/actions` lists them.
+- **Recipient:** `verify_supplier` emails only the supplier contact from the business's own records: `payee_builder.supplier_record(payee)` looks up `suppliers.json` by the payee's known bank account. No record → `to` is null and the note says to find the contact independently. The invoice's sender domain is in `blocked_domains` unless it's a known domain; the modal blocks Open/Copy if the To field contains it. The AI never sets `to`.
+- **AI rewording + fact check** (`fact_check`): the AI version is used only if the body keeps every fact (invoice number, amount, names...) and the draft adds no number (any digit run), email address, link/domain, and keeps every `{{placeholder}}`. Otherwise the template is used and the reason logged. `make check-llm` now has a 5th step for it.
+- Checklist step 3 names **Report Fraud** (reportfraud.police.uk, 0300 123 2040; Police Scotland 101): it replaced Action Fraud on 4 Dec 2025 (GOV.UK). The GDPR draft cites UK GDPR Art. 17 and a one-month reply, with a "not legal advice" note.
+- Frontend: `components/DraftModal.tsx` (editable To/Subject/Body, placeholder chips, Open in email app = `mailto:`, Copy, checklist with ticks). Wired to Invoice Check ("Verify with supplier", non-safe verdicts) and `/audit` rows ("Draft cancellation" for likely-unused or price rise; "Draft data-deletion request" for breached or marked "Not used"). It asks once per request: React dev mode runs effects twice and every draft is stored.
+- Deck: new slide 7 "Drafted actions" with the real screenshot (`app-actions-verify`, last in `SHOTS` because it makes the viewport taller); 12 slides now, timings re-cut to 5:00; slide mapping updated in `deck/README.md`.
+- Verified: 99 pytest tests; Playwright end-to-end, 16 checks (script kept out of the repo, in the session scratchpad); AI-enabled-but-no-key run falls back with a logged reason. Not verified: a real mail client opening the `mailto:` link, and live AI wording (needs `make check-llm` on the user's machine).
 
 ## Project description (done, 2026-12-29)
 - `README.md` is the project description evaluators read from the GitHub link: problem, the two features on one payee ledger with the real screenshots from `deck/assets/`, the demo numbers table (from `expected.json`), how it works, quick start, tech stack, Status (Phases 0–4 done, 5 next) and honest limits. The architecture sketch is captioned as a concept, since its "Drafted emails" box isn't built.

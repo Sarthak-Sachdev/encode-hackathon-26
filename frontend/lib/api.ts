@@ -158,3 +158,20 @@ export type Utility = {
 };
 
 export type OverlapSuggestions = { source: "llm" | "fallback"; groups: { tools: string[]; reason: string }[] };
+
+export type ActionType = "verify_supplier" | "cancel_subscription" | "gdpr_delete";
+
+export type DraftRequest = { type: ActionType; invoice_id?: number; payee_id?: number };
+
+export type DraftedEmail = {
+  id: number;
+  type: ActionType;
+  to: string | null;
+  to_note: string;
+  blocked_domains: string[];
+  subject: string;
+  body: string;
+  checklist: string[];
+  notes: string[];
+  source: "llm" | "fallback";
+};

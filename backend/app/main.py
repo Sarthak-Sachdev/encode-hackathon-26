@@ -3,10 +3,13 @@ from contextlib import asynccontextmanager
 
 from fastapi import Body, Depends, FastAPI, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from typing import Literal
+
 from pydantic import BaseModel
 from sqlalchemy import func
 from sqlmodel import Session, select
 
+from app.actions import email_drafter
 from app.audit import subscriptions as spend
 from app.audit.unused import overlap_suggestions
 from app.config import REPO_ROOT, settings
@@ -189,6 +192,26 @@ def audit_overlaps(session: Session = Depends(get_session)) -> dict:
     """AI-suggested groups of overlapping tools (rule-based fallback). Suggestions, not verdicts."""
     names = {s["name"] for s in spend.audit(session)["subscriptions"]}
     return overlap_suggestions(names)
+
+
+class _DraftRequest(BaseModel):
+    type: Literal["verify_supplier", "cancel_subscription", "gdpr_delete"]
+    invoice_id: int | None = None
+    payee_id: int | None = None
+
+
+@app.post("/api/actions/draft")
+def draft_action(body: _DraftRequest, session: Session = Depends(get_session)) -> dict:
+    """Draft an email for the user to check and send. Nothing is sent from here."""
+    try:
+        return email_drafter.draft(body.type, session, invoice_id=body.invoice_id, payee_id=body.payee_id)
+    except email_drafter.DraftError as exc:
+        raise HTTPException(exc.status, str(exc)) from exc
+
+
+@app.get("/api/actions")
+def list_actions(session: Session = Depends(get_session)) -> list[dict]:
+    return email_drafter.history(session)
 
 
 @app.post("/api/demo/reset")
