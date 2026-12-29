@@ -1,0 +1,63 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      color: #f4f1ea;
+      font-family: "Inter", sans-serif;
+    }
+    #cta-wrap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+    }
+    #cta-mark {
+      font-size: 96px;
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      line-height: 1;
+    }
+    #cta-mark .acc {
+      color: #e5483d;
+    }
+    #cta-repo {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 54px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    #cta-repo .dim {
+      color: #b9b4a8;
+    }
+    #cta-btn {
+      padding: 22px 44px;
+      background: #e5483d;
+      color: #0e0e0c;
+      font-size: 44px;
+      font-weight: 700;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+  </style>
+  <div id="root" data-composition-id="cta" data-width="1920" data-height="1080">
+    <div id="cta-wrap">
+      <div id="cta-mark">Payee<span class="acc">Guard</span></div>
+      <div id="cta-repo"><span class="dim">github.com/</span>Sarthak-Sachdev/encode-hackathon-26</div>
+      <div id="cta-btn">Star it on GitHub</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#cta-mark", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 0.04);
+    tl.fromTo("#cta-repo", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 0.1);
+    tl.fromTo("#cta-btn", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "expo.out" }, 0.16);
+    window.__timelines["cta"] = tl;
+  </script>
+</template>

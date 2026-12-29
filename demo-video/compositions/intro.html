@@ -1,0 +1,126 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      color: #f4f1ea;
+      font-family: "Inter", sans-serif;
+    }
+    #intro-wrap {
+      position: absolute;
+      left: 200px;
+      top: 372px;
+    }
+    #intro-title {
+      font-size: 220px;
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    #intro-title span {
+      display: inline-block;
+    }
+    #intro-title .acc {
+      color: #e5483d;
+    }
+    #intro-hook {
+      margin-top: 44px;
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f4f1ea;
+      white-space: nowrap;
+    }
+    #intro-hook span {
+      display: inline-block;
+      margin-right: 0.24em;
+    }
+    #intro-tag {
+      margin-top: 28px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 32px;
+      color: #b9b4a8;
+      white-space: nowrap;
+    }
+    #intro-xh {
+      position: absolute;
+      left: -44px;
+      top: -36px;
+      width: 48px;
+      height: 48px;
+    }
+    #intro-xh::before,
+    #intro-xh::after {
+      content: "";
+      position: absolute;
+      background: #e5483d;
+    }
+    #intro-xh::before {
+      left: 23px;
+      top: 0;
+      width: 2px;
+      height: 48px;
+    }
+    #intro-xh::after {
+      top: 23px;
+      left: 0;
+      width: 48px;
+      height: 2px;
+    }
+    #intro-rule {
+      position: absolute;
+      left: -44px;
+      top: -12px;
+      width: 1520px;
+      height: 1px;
+      background: rgba(229, 72, 61, 0.5);
+      transform-origin: left center;
+    }
+  </style>
+  <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
+    <div id="intro-wrap">
+      <div id="intro-rule"></div>
+      <div id="intro-xh"></div>
+      <h1 id="intro-title" aria-label="PayeeGuard">
+        <span>P</span><span>a</span><span>y</span><span>e</span><span>e</span><span class="acc">G</span><span class="acc">u</span><span class="acc">a</span><span class="acc">r</span><span class="acc">d</span>
+      </h1>
+      <p id="intro-hook">
+        <span>Catch</span><span>the</span><span>fake</span><span>invoice</span><span>before</span><span>you</span><span>pay</span><span>it.</span>
+      </p>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#intro-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, 0.05);
+    tl.fromTo(
+      "#intro-xh",
+      { opacity: 0, scale: 0.3, rotation: -90 },
+      { opacity: 1, scale: 1, rotation: 0, duration: 0.45, ease: "expo.out" },
+      0.1,
+    );
+    // Letters pop: each one springs up from small, a frame and a half apart.
+    tl.fromTo(
+      "#intro-title span",
+      { opacity: 0, scale: 0.2, y: 60, filter: "blur(6px)" },
+      {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        filter: "blur(0px)",
+        duration: 0.42,
+        ease: "back.out(2.2)",
+        stagger: 0.045,
+      },
+      0.12,
+    );
+    // Hook: per word, blur to sharp, no translate.
+    tl.fromTo(
+      "#intro-hook span",
+      { opacity: 0, filter: "blur(8px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.05 },
+      0.62,
+    );
+    window.__timelines["intro"] = tl;
+  </script>
+</template>

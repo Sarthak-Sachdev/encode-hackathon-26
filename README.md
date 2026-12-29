@@ -10,6 +10,10 @@ paid and finds **card billers you forgot about**, using one shared record of eve
 Built solo for the Encode hackathon, Open Innovation track (Finance & FinTech · Cybersecurity &
 Privacy · AI & Automation).
 
+![PayeeGuard in 10 seconds: a fake invoice is caught before it is paid](demo-video/demo.gif)
+
+_10-second overview ([MP4](demo-video/demo.mp4), made with HyperFrames from `demo-video/`). The full demo walkthrough is in the demo video._
+
 ![Invoice Check flags a fake invoice as high risk](deck/assets/app-invoice-fraud.png)
 
 ## The problem
