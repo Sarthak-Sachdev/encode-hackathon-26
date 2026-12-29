@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Link from "next/link";
 import { BackendStatus } from "@/components/BackendStatus";
 import { api } from "@/lib/api";
 
@@ -31,6 +32,9 @@ export function Footer() {
         <p>Your files are processed for you only. Account numbers are masked before AI processing.</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <BackendStatus />
+          <Link href="/welcome" className="underline-offset-2 hover:text-ink hover:underline">
+            About PayeeGuard
+          </Link>
           <button onClick={resetDemo} disabled={busy} className="underline-offset-2 hover:text-ink hover:underline">
             {busy ? "Resetting…" : "Reset demo"}
           </button>
