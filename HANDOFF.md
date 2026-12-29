@@ -8,6 +8,9 @@ _Last updated: 2026-12-29, after Phase 3 (Invoice Check) and its deck update._
    https://github.com/Sarthak-Sachdev/encode-hackathon-26/pull/4. Before pushing, check the PR's state: if it was merged, rebase the branch on `main` and open a new PR.
 3. Next task: **Phase 4, Spend Audit** (`planning/phase-4-spend-audit.md`). Phases 2 and 3 are done.
 
+## Deadline
+Evaluation: **30 Dec 2026, 10:00 PM**, 5 min pitch + 3 min Q&A. Mandatory submissions: GitHub link, demo video, project description, PPT. Rules and slide mapping: `deck/README.md`. The user wants each stage perfect before moving to the next.
+
 ## About the user
 - **Solo team**, building for the Encode hackathon (Open Innovation track). Usually **away from their computer**, following in the Claude app, so send deliverables as files (`SendUserFile`, status `proactive`).
 - They will **record the final demo video themselves on their own computer**: keep `docs/DEMO_RECORDING.md` accurate, and make sure `make setup && make demo` works from a fresh clone.
@@ -23,7 +26,7 @@ _Last updated: 2026-12-29, after Phase 3 (Invoice Check) and its deck update._
 | Ledger (Phase 2) | `ingest/csv_parser.py` + `pii_mask.py` (accounts masked to last 4 on parse) → `ingest/statement.py` (dedupe on date+amount+description) → `ledger/payee_builder.py` rebuilds every payee from all transactions on each upload. Naming: `ledger/directory.py` (seed directory) → `merchant_cache` → clean-up + rapidfuzz → one batched AI call (`ledger/normaliser.py`). Transfers group by sort code + last 4; supplier names/domains from `sample-data/suppliers.json`. `ledger/recurring.py`: weekly/monthly/annual, CV < 20% (utilities exempt). |
 | `frontend/` | Next.js 16 + Tailwind (no shadcn: its registry is blocked here). Sidebar shell; Dashboard shows backend/AI status; `/upload` (drag-and-drop + summary toast + "Load demo statement"); `/payees` (filters, table, detail drawer with merged raw descriptions). `/invoices` (drop the PDF and .eml together or paste the email, verdict banner, flags with Previously/This invoice evidence, editable fields + re-run, Mark as verified, history). Spend Audit is still a placeholder (`components/ComingSoon.tsx`). `devIndicators: false` hides the dev badge. |
 | `sample-data/` | `generate.py` (seed 42, byte-identical reruns) → fictional Northwind Studio statement (265 txns, Jul–Dec 2026), 6 invoice PDFs + `.eml`, `suppliers.json`, `expected.json` (ground truth), `backend/app/data/breaches.json` (fictional). |
-| `deck/` | `make deck` = `capture.mjs` (Playwright screenshots on ports 8010/3010, offline mode, throwaway DB) → `sketches/render.mjs` (rough.js + Caveat) → `build.js` (pptxgenjs, 13 slides incl. a live payee-ledger slide, speaker notes). `status.json` drives the progress slide. |
+| `deck/` | `make deck` = `capture.mjs` (Playwright screenshots on ports 8010/3010, offline mode, throwaway DB) → `sketches/render.mjs` (rough.js + Caveat) → `build.js` (pptxgenjs, 11 slides mapped to the judges' 7 required topics, timed speaker notes for a 5-minute pitch; see `deck/README.md`). `status.json` drives the progress slide. |
 | `docs/DEMO_RECORDING.md` | Setup, pre-flight checklist, recording tools, shot list, export, Windows steps. |
 | `Makefile` | `setup dev test data demo demo-offline check-llm deck clean`. |
 
@@ -55,6 +58,7 @@ Per `planning/phase-4-spend-audit.md`, test-first against `expected.json["statem
 
 ## Open items to raise with the user
 - Confirm the P/A/M packs of the GPAM stack.
-- Verify the **$2.77B** FBI IC3 2024 business-email-compromise figure on slide 2: it came from memory, and the source couldn't be fetched.
+- The **$2.77B** FBI IC3 2024 figure is confirmed via secondary sources (Abnormal Security, Fox Business); ic3.gov itself is blocked from the sandbox.
+- Slide 8's AI costs are upper estimates from Anthropic's published prices ($4 / $20 per MTok for Claude Opus 5.6); the user will replace them with measured usage at the end.
 - Run `make check-llm` on their machine once to prove the live AI path.
 - Phase 0 leftovers: fresh-clone timing on a second machine; `docker-compose` (optional, not done).

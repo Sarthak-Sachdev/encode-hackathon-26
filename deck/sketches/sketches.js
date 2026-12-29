@@ -41,7 +41,7 @@ const SKETCHES = {
     d.box(40, 30, 1520, 840, null, { fill: "white", rounded: false });
     d.text(80, 80, "Spend Audit: who has my card?", { size: 48, bold: true });
     d.text(1520, 80, "concept sketch: real screenshot after Phase 4", { size: 28, align: "right", color: "#868e96" });
-    const cards = [["£754", "a month on 23\nsubscriptions", "blue"], ["2", "vendors\nbreached", "red"],
+    const cards = [["£755", "a month on 23\nsubscriptions", "blue"], ["2", "vendors\nbreached", "red"],
       ["2", "price\nrises", "amber"], ["£981", "a year\nto save", "green"]];
     cards.forEach(([big, small, fill], i) => d.box(80 + i * 365, 130, 330, 190, big, { fill, size: 64, sub: small, subSize: 28 }));
     const rows = [["PixelVault Stock", "£14.99", [["Breached", "red"]]],

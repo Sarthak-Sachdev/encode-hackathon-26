@@ -15,21 +15,14 @@ const FRONTEND = "http://localhost:3010";
 
 // name -> { path, prepare(page)?, fullPage? }
 const SHOTS = {
-  dashboard: { path: "/", clip: { x: 0, y: 0, width: 1000, height: 330 } },
-  // Load the demo statement the same way the app's "Load demo statement" button does.
-  payees: {
+  // Loads the demo statement the same way the app's "Load demo statement" button does;
+  // later shots reuse that data, so keep this one first.
+  "payee-notion": {
     path: "/payees",
     prepare: async (page) => {
       const r = await fetch(`${BACKEND}/api/demo/reset`, { method: "POST" });
       if (!r.ok) throw new Error(`demo reset failed: ${r.status}`);
       await page.reload({ waitUntil: "networkidle" });
-      await page.waitForSelector("tbody tr");
-    },
-    clip: { x: 0, y: 0, width: 1440, height: 520 },
-  },
-  "payee-notion": {
-    path: "/payees",
-    prepare: async (page) => {
       await page.click("td:text-is('Notion')");
       await page.waitForSelector("text=Merged from");
       await page.evaluate(() => window.scrollTo(0, 0));
