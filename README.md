@@ -12,7 +12,7 @@ Privacy · AI & Automation).
 
 ![PayeeGuard in 10 seconds: a fake invoice is caught before it is paid](demo-video/demo.gif)
 
-_10-second overview ([MP4](demo-video/demo.mp4), made with HyperFrames from `demo-video/`). The full demo walkthrough is in the demo video._
+_10-second overview ([MP4](demo-video/demo.mp4)) and a [60-second showcase](demo-video/showcase.mp4) of every feature, both made with HyperFrames from `demo-video/`. The full demo walkthrough is in the demo video._
 
 ![Invoice Check flags a fake invoice as high risk](deck/assets/app-invoice-fraud.png)
 
